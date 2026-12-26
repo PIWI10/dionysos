@@ -1,6 +1,6 @@
 /* Page de présentation : même principe que le thème de l'appli. L'image est nette au centre, la colonne montre
    une copie floutée de la même image, alignée dessous. Aucun flou calculé en continu. */
-@font-face { font-family: Unbounded; src: url(unbounded.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
+@font-face { font-family: "Instrument Serif"; src: url(instrument-serif.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
 @font-face { font-family: "Instrument Sans"; src: url(instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC; }
 
 :root {
@@ -19,9 +19,9 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 24px; background: hsl(var(--night)); }
 body { margin: 0; color: var(--text); font: 400 18px/1.6 "Instrument Sans", system-ui, sans-serif; }
-h1, h2 { margin: 0; font-family: Unbounded, system-ui, sans-serif; text-wrap: balance; }
-h1 { font-weight: 400; font-size: clamp(2.5rem, 5.6vw, 5.4rem); line-height: 1.04; letter-spacing: -.035em; }
-h2 { font-weight: 400; font-size: clamp(1.6rem, 2.9vw, 2.6rem); line-height: 1.16; letter-spacing: -.025em; }
+h1, h2 { margin: 0; font-family: "Instrument Serif", Georgia, serif; text-wrap: balance; }
+h1 { font-weight: 400; font-size: clamp(3.6rem, 8.4vw, 8.2rem); line-height: .94; letter-spacing: -.02em; }
+h2 { font-weight: 400; font-size: clamp(2.3rem, 4.3vw, 4rem); line-height: 1.02; letter-spacing: -.012em; }
 p { margin: 0; max-width: 62ch; text-wrap: pretty; }
 a { color: var(--light); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
@@ -38,7 +38,7 @@ code { font: 500 .88em/1.6 ui-monospace, "Cascadia Code", "SF Mono", Menlo, Cons
 .rail { position: fixed; z-index: 2; inset: 0 auto 0 0; width: var(--rail); display: flex; flex-direction: column; gap: 36px; padding: 28px 24px; overflow: hidden auto; border-right: 1px solid var(--line); }
 .rail::before { content: ""; position: fixed; z-index: -1; inset: 0; clip-path: inset(0 calc(100vw - var(--rail)) 0 0); background: linear-gradient(rgb(14 13 22 / 30%), rgb(14 13 22 / 30%)), var(--frost) 82% 50% / cover no-repeat; }
 .rail a { color: var(--text); text-decoration: none; }
-.brand { display: flex; align-items: center; gap: 12px; font: 500 .95rem/1.15 Unbounded, sans-serif; letter-spacing: -.02em; }
+.brand { display: flex; align-items: center; gap: 12px; font: 400 1.5rem/.95 "Instrument Serif", Georgia, serif; }
 .rail nav, .rail-foot { display: grid; gap: 2px; margin-inline: -12px; }
 .rail nav a, .rail-foot a { padding: 7px 12px; border-radius: 9px; color: var(--soft); }
 .rail nav a:hover, .rail-foot a:hover, .rail nav a[aria-current] { background: rgb(255 255 255 / 10%); color: #fff; }
@@ -46,7 +46,7 @@ code { font: 500 .88em/1.6 ui-monospace, "Cascadia Code", "SF Mono", Menlo, Cons
 
 main { margin-left: var(--rail); }
 .hero { display: flex; flex-direction: column; justify-content: center; gap: 28px; min-height: 100svh; max-width: 1080px; padding: 64px clamp(24px, 5vw, 88px); }
-.hero h1 { max-width: 9.6em; }
+.hero h1 { max-width: 6em; }
 .lead { max-width: 34em; font-size: clamp(1.1rem, 1.45vw, 1.35rem); line-height: 1.5; }
 
 .install { display: grid; gap: 12px; max-width: 660px; margin-top: 12px; }
@@ -77,6 +77,8 @@ main { margin-left: var(--rail); }
 
 figure { margin: 14px 0 0; }
 .film video { display: block; width: 100%; height: auto; border-radius: 16px; background: #000; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgb(0 0 0 / 45%); }
+.shot { margin-top: 40px; }
+.shot img { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--line); }
 .ask { display: inline-block; margin: 14px 0 0 18px; }
 figcaption { margin-top: 12px; color: var(--soft); font-size: .95rem; }
 .window { position: relative; display: grid; grid-template-columns: 68px 200px 1fr; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 16px; box-shadow: 0 0 0 1px var(--line), 0 30px 80px rgb(0 0 0 / 45%); background: linear-gradient(rgb(6 6 12 / 34%), rgb(6 6 12 / 34%)), var(--wall) 82% 50% / cover no-repeat; font-size: 15px; line-height: 1.4; container-type: inline-size; }

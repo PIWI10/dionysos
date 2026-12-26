@@ -1,5 +1,5 @@
 import numpy as np, wave
-SR=48000; T=32.6; N=int(SR*T); L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(5)
+SR=48000; T=50.6; N=int(SR*T); L=np.zeros(N); R=np.zeros(N); rng=np.random.default_rng(5)
 def pose(s,t,g=1,pan=0):
     i=int(t*SR); s=s[:max(0,N-i)]; L[i:i+len(s)]+=s*g*np.sqrt((1-pan)/2)*1.414; R[i:i+len(s)]+=s*g*np.sqrt((1+pan)/2)*1.414
 tt=lambda d: np.arange(int(d*SR))/SR
@@ -36,37 +36,41 @@ pose(souffle(1.65,300,9000,lambda u:u**2.6),10.35,.55)
 im=grave(120,31,3.4,9)*np.exp(-tt(3.4)*1.5); pose(np.tanh(im*2.2),12,.95); pose(filtre(rng.standard_normal(int(1.6*SR)),2600)*np.exp(-tt(1.6)*5),12,.5); pose(verre(587.3,5),12,.8); pose(verre(880,5),12.01,.45,.4); pose(verre(1174.7,5),12.02,.3,-.4)
 # thème : ré majeur, 120 à la minute, deux secondes par accord
 acc={'D':[73.4,146.8,220,293.7,370],'Bm':[61.7,123.5,246.9,293.7,370],'G':[49,98,196,293.7,392],'A':[55,110,220,277.2,329.6]}
-suite=[(12,'D',4),(16,'D',2),(18,'Bm',2),(20,'G',2),(22,'Bm',2.5),(24.5,'G',2.5),(27,'A',1),(28,'D',4.5)]
+suite=[(12,'D',4),(16,'D',2),(18,'Bm',2),(20,'G',2),(22,'Bm',3),(25,'G',3.5),(28.5,'D',3.5),(32,'Bm',3.5),(35.5,'G',2),(37.5,'A',2),(39.5,'D',3),(42.5,'G',2.5),(45,'A',1),(46,'D',4.5)]
 for t0,a,d in suite: pose(nappe(acc[a],d+.6,.10 if t0>12 else .02,.6,2400 if t0>=16 else 1500),t0,.42,-.15); pose(nappe([f*1.003 for f in acc[a]],d+.6,.1,.6,2400),t0,.30,.4)
 def grosse(): return np.tanh(grave(150,44,.42,34)*np.exp(-tt(.42)*8)*2)
 def caisse(): return (filtre(rng.standard_normal(int(.28*SR)),1100,'haut')*.6+filtre(rng.standard_normal(int(.28*SR)),5000)*.4)*np.exp(-tt(.28)*17)
 def char(o=.05): d=.12 if o<.1 else .3; return filtre(rng.standard_normal(int(d*SR)),7500,'haut')*np.exp(-tt(d)/o)
 t=16.0; k=0
-while t<27.0:
+while t<45.0:
+    if 42.5<=t<45: t+=.5; k+=1; continue
     if k%2==0: pose(grosse(),t,.72)
     if k%4==2: pose(caisse(),t,.34)
     pose(char(),t+.25,.13,.3); 
     if k%2: pose(char(.03),t+.125,.06,-.3)
     t+=.5 ; k+=1
 bs={'D':73.4,'Bm':61.7,'G':49,'A':55}
-for t0,a,d in suite[1:7]:
+for t0,a,d in suite[1:12]:
     for i in range(int(d/.25)):
         if i%2==0 and i%4==0: continue
         x=tt(.24); pose(filtre(np.sign(np.sin(2*np.pi*bs[a]*x))*.5+np.sin(2*np.pi*bs[a]*x),420)*np.exp(-x*5),t0+i*.25,.42)
 arp={'D':[587.3,740,880,1174.7],'Bm':[587.3,740,987.8,1174.7],'G':[587.3,784,987.8,1174.7],'A':[554.4,659.3,880,1108.7]}
 for t0,a,d in suite[1:]:
-    for i in range(int(min(d,2.5)/.25)): pose(verre(arp[a][[0,2,1,3][i%4]],1.1),t0+i*.25,.15,.5 if i%2 else -.5)
-for t0 in(18,20,25.5): pose(souffle(.6,900,7000,lambda u:np.sin(np.pi*u)),t0-.05,.32)
-pose(souffle(1.0,400,9000,lambda u:u**2.5),15.0,.35); pose(souffle(1.0,400,9000,lambda u:u**2.5),27.0,.35)
-im=grave(110,36.7,3.5,9)*np.exp(-tt(3.5)*1.4); pose(np.tanh(im*2),28,.8); pose(verre(587.3,4.4),28,.6); pose(verre(1174.7,4.4),28.02,.3,.4)
+    for i in range(int(min(d,4)/.25)): pose(verre(arp[a][[0,2,1,3][i%4]],1.1),t0+i*.25,.15,.5 if i%2 else -.5)
+for t0 in(18,20,22,25,28.5,32,33.5,35.5,39.5,41,42.5): pose(souffle(.6,900,7000,lambda u:np.sin(np.pi*u)),t0-.05,.32)
+pose(souffle(1.0,400,9000,lambda u:u**2.5),15.0,.35); pose(souffle(1.0,400,9000,lambda u:u**2.5),45.0,.35); pose(grave(180,60,.25,30)*np.exp(-tt(.25)*16),26.5,.8); pose(verre(1760,.5),26.5,.5)
+im=grave(110,36.7,3.5,9)*np.exp(-tt(3.5)*1.4); pose(np.tanh(im*2),46,.8); pose(verre(587.3,4.4),46,.6); pose(verre(1174.7,4.4),46.02,.3,.4)
+for t0,a,d in suite[6:11]:
+    for i in range(int(d/.5)):
+        for q,f in enumerate(acc[a][2:]): x=tt(.32); pose(filtre(np.sign(np.sin(2*np.pi*f*2*x))*.4+np.sin(2*np.pi*f*2*x),2600)*np.exp(-x*11),t0+i*.5+.25,.085,(-.6,0,.6)[q])
 # espace : réverbération par bruit décroissant, puis limiteur doux
 def salle(x,g):
     h=g.standard_normal(int(2.4*SR))*np.exp(-tt(2.4)*2.7); h=filtre(h,5200); h/=np.sqrt((h**2).sum()); n=len(x)+len(h); return np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(h,n),n)[:len(x)]
 sec=(L.copy(),R.copy()); L=L+.20*salle(filtre(L,160,'haut'),np.random.default_rng(1)); R=R+.20*salle(filtre(R,160,'haut'),np.random.default_rng(2))
 porte=np.ones(N); a,b=int(9.75*SR),int(10.35*SR); porte[a:b]=np.linspace(1,.0,b-a)**2; L*=porte; R*=porte
-fin=np.ones(N); a=int(30.8*SR); fin[a:]=np.linspace(1,0,N-a)**1.5; L*=fin; R*=fin
+fin=np.ones(N); a=int(48.8*SR); fin[a:]=np.linspace(1,0,N-a)**1.5; L*=fin; R*=fin
 def egal(x):
     X=np.fft.rfft(x); f=np.fft.rfftfreq(len(x),1/SR); g=10**((-7.5/(1+(f/95)**4)+2.5/(1+(700/np.maximum(f,1))**2)+2*(f>2500))/20); g[f<24]=0; return np.fft.irfft(X*g,len(x))
-L,R=egal(L),egal(R); v=np.ones(N); v[:int(10*SR)]=.5; v[int(16*SR):int(27*SR)]=.92; c=np.ones(480)/480; v=np.convolve(v,c,'same'); v[:480]=.5; L*=v; R*=v
+L,R=egal(L),egal(R); v=np.ones(N); v[:int(10*SR)]=.5; v[int(16*SR):int(45*SR)]=.92; c=np.ones(480)/480; v=np.convolve(v,c,'same'); v[:480]=.5; L*=v; R*=v
 m=np.stack([L,R],1); m*=1.25/np.percentile(np.abs(m),99.9); m=np.tanh(m)*.93
 w=wave.open('musique.wav','wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((m*32767).astype('<i2').tobytes()); w.close()

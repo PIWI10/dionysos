@@ -17,7 +17,7 @@
 <link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos-glass/">
 <link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos-glass/fr/">
 <link rel="icon" href="{{root}}site/logo.svg" type="image/svg+xml">
-<link rel="preload" href="{{root}}site/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{root}}site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{root}}site/nuit.webp" as="image">
 <link rel="stylesheet" href="{{root}}site/page.css">
 <script src="{{root}}site/page.js" defer></script>
@@ -31,6 +31,7 @@
   <nav aria-label="{{nav_label}}">
     <a href="#film">{{nav_film}}</a>
     <a href="#look">{{nav_look}}</a>
+    <a href="#vencord">{{nav_ven}}</a>
     <a href="#sharing">{{nav_sharing}}</a>
     <a href="#keys">{{nav_keys}}</a>
     <a href="#trust">{{nav_trust}}</a>
@@ -105,6 +106,24 @@
         </div>
       </div>
       <figcaption>{{app_caption}}</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="{{root}}site/appli-{{lang}}.webp" width="1920" height="1080" loading="lazy" alt="{{shot_alt}}">
+      <figcaption>{{shot_caption}}</figcaption>
+    </figure>
+  </section>
+
+  <section id="vencord">
+    <h2>{{ven_h}}</h2>
+    <p>{{ven_p}}</p>
+    <dl>
+      <div><dt>{{v1}}</dt><dd>{{v1d}}</dd></div>
+      <div><dt>{{v2}}</dt><dd>{{v2d}}</dd></div>
+      <div><dt>{{v3}}</dt><dd>{{v3d}}</dd></div>
+    </dl>
+    <figure class="shot">
+      <img src="{{root}}site/stream-{{lang}}.webp" width="1400" height="882" loading="lazy" alt="{{v3_alt}}">
+      <figcaption>{{v3_caption}}</figcaption>
     </figure>
   </section>
 
