@@ -1,0 +1,158 @@
+# blender -b --factory-startup -P film.py -- <plan> <première image> <dernière image> <pas> <échantillons> [largeur]
+import bpy, math, random, sys, os
+from mathutils import Vector
+a=sys.argv[sys.argv.index('--')+1:]; plan,F0,F1,PAS,ECH=a[0],int(a[1]),int(a[2]),int(a[3]),int(a[4]); W=int(a[5]) if len(a)>5 else 1920
+D=os.path.dirname(os.path.abspath(__file__)); FPS=60; IM=os.environ.get('IM','im')
+bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene
+def ease(t): t=max(0,min(1,t)); return t*t*t*(t*(t*6-15)+10)
+def out(t,p=4): t=max(0,min(1,t)); return 1-(1-t)**p
+def noeud(m,t): return next(x for x in m.node_tree.nodes if x.type==t)
+VIOLET=[(.42,.10,.78),(.75,.22,.80),(.16,.16,.80)]; VIN=[(.70,.05,.16),(.95,.36,.12),(.50,.04,.26)]; VERGER=[(.42,.72,.24),(.86,.84,.34),(.14,.52,.36)]
+def verre(c,dens=1.15,ior=1.42):
+    m=bpy.data.materials.new('v'); m.use_nodes=True; n=m.node_tree; b=noeud(m,'BSDF_PRINCIPLED'); o=noeud(m,'OUTPUT_MATERIAL')
+    b.inputs['Base Color'].default_value=(1,1,1,1); b.inputs['Roughness'].default_value=.015; b.inputs['IOR'].default_value=ior; b.inputs['Transmission Weight'].default_value=1
+    v=n.nodes.new('ShaderNodeVolumeAbsorption'); v.inputs['Color'].default_value=(*c,1); v.inputs['Density'].default_value=dens; n.links.new(v.outputs[0],o.inputs['Volume']); return m
+def lum(loc,taille,e,c,cible=(0,0,0),trans=False):
+    l=bpy.data.lights.new('l','AREA'); l.energy=e; l.size=taille; l.color=c; o=bpy.data.objects.new('l',l); o.location=loc; o.rotation_euler=(Vector(cible)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); sc.collection.objects.link(o); o.visible_camera=False; o.visible_transmission=trans; return o
+def monde(c):
+    w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; next(x for x in w.node_tree.nodes if x.type=='BACKGROUND').inputs[0].default_value=(*c,1)
+def bille(r,loc,m):
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=48,radius=r,location=loc); o=bpy.context.object; bpy.ops.object.shade_smooth(); o.data.materials.append(m); return o
+def camera(loc,cible,focale,fstop=None,dist=None):
+    c=bpy.data.cameras.new('c'); c.lens=focale; o=bpy.data.objects.new('c',c); o.location=loc; sc.collection.objects.link(o); sc.camera=o
+    if fstop: c.dof.use_dof=True; c.dof.aperture_fstop=fstop; c.dof.focus_distance=dist
+    vise(o,cible); return o
+def vise(o,cible,roulis=0):
+    o.rotation_euler=(Vector(cible)-o.location).to_track_quat('-Z','Y').to_euler(); o.rotation_euler.rotate_axis('Z',roulis)
+def texte(mot,taille,loc,mat,graisse=400,align='CENTER'):
+    c=bpy.data.curves.new(mot,'FONT'); c.body=mot; c.font=bpy.data.fonts.load(f'{D}/unb{graisse}.ttf',check_existing=True); c.size=taille; c.align_x=align; c.align_y='CENTER'; c.space_character=.95; c.resolution_u=24
+    o=bpy.data.objects.new(mot,c); o.location=loc; o.rotation_euler=(math.pi/2,0,0); sc.collection.objects.link(o); c.materials.append(mat); return o
+def emission(coul,force):
+    m=bpy.data.materials.new('e'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=n.nodes.new('ShaderNodeOutputMaterial'); e=n.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value=(*coul,1); e.inputs[1].default_value=force; n.links.new(e.outputs[0],o.inputs[0]); return m,e
+anime=[]   # fonctions(t en secondes du film)
+
+def grappe(couleurs,n=52,graine=7):
+    random.seed(graine); M=[verre(c) for c in couleurs]; pts=[]
+    for i in range(n):
+        t=(i+.5)/n; z=2.6-5.6*t; R=1.75*(1-t)**.62*min(1,.55+t*4); an=i*2.39996
+        pts.append([Vector((math.cos(an)*R*random.uniform(.55,1),math.sin(an)*R*random.uniform(.55,1),z)),random.uniform(.36,.47)])
+    for _ in range(260):
+        for i in range(len(pts)):
+            for j in range(i):
+                d=pts[i][0]-pts[j][0]; l=d.length or 1e-3; m=(pts[i][1]+pts[j][1])*.985
+                if l<m: d*=(m-l)/l*.5; pts[i][0]+=d; pts[j][0]-=d
+        for p in pts:
+            v=p[0]; v.z=max(-3.1,min(1.9,v.z*.999)); t=(1.9-v.z)/5.0; Rm=max(.05,1.45*(1-t)**.75*min(1,.55+t*4)); h=math.hypot(v.x,v.y)
+            if h>Rm: k=1+(Rm/h-1)*.35; v.x*=k; v.y*=k
+    pere=bpy.data.objects.new('grappe',None); sc.collection.objects.link(pere); grains=[]
+    for p,r in pts:
+        o=bille(r,(0,0,0),random.choice(M)); o.scale.z=random.uniform(1,1.1); o.parent=pere; grains.append((o,p.copy()))
+    c=bpy.data.curves.new('tige','CURVE'); c.dimensions='3D'; c.bevel_depth=.075; c.bevel_resolution=6; s=c.splines.new('BEZIER'); s.bezier_points.add(2); top=max(p.z for p,_ in pts)
+    for bp,co in zip(s.bezier_points,[(0,0,top-.7),(.05,0,top+.75),(.75,.1,top+1.5)]): bp.co=co; bp.handle_left_type=bp.handle_right_type='AUTO'
+    tige=bpy.data.objects.new('tige',c); sc.collection.objects.link(tige); tige.parent=pere; c.materials.append(M[2])
+    return pere,grains,tige
+def mur(c,y=9):
+    bpy.ops.mesh.primitive_plane_add(size=80,location=(0,y,0),rotation=(math.pi/2,0,0)); f=bpy.context.object; m=bpy.data.materials.new('mur'); m.use_nodes=True; b=noeud(m,'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=.9; f.data.materials.append(m)
+
+if plan in('mots','mots_en'):
+    monde((.0015,.001,.003)); mots=['Discord ?','Vencord ?','Phoenix ?','Non…'] if plan=='mots' else ['Discord?','Vencord?','Phoenix?','No…']
+    PASS=[(2.0,3.6),(4.5,6.1),(7.0,8.6)]; coul=[(.45,.14,.85),(.92,.30,.12),(.45,.75,.30)]; Y=2.4
+    cam=camera((0,-11,0),(0,0,0),50); d=11
+    vals=[]; objs=[]
+    for i,mot in enumerate(mots):
+        m,e=emission((1,.985,.97),1.0); n=m.node_tree; o=noeud(m,'OUTPUT_MATERIAL')
+        g=n.nodes.new('ShaderNodeNewGeometry'); x=n.nodes.new('ShaderNodeSeparateXYZ'); n.links.new(g.outputs['Position'],x.inputs[0])
+        lo=n.nodes.new('ShaderNodeMath'); lo.operation='GREATER_THAN'; n.links.new(x.outputs[0],lo.inputs[0]); hi=n.nodes.new('ShaderNodeMath'); hi.operation='LESS_THAN'; n.links.new(x.outputs[0],hi.inputs[0])
+        mu=n.nodes.new('ShaderNodeMath'); mu.operation='MULTIPLY'; n.links.new(lo.outputs[0],mu.inputs[0]); n.links.new(hi.outputs[0],mu.inputs[1])
+        tr=n.nodes.new('ShaderNodeBsdfTransparent'); mx=n.nodes.new('ShaderNodeMixShader'); n.links.new(mu.outputs[0],mx.inputs[0]); n.links.new(tr.outputs[0],mx.inputs[1]); n.links.new(e.outputs[0],mx.inputs[2]); n.links.new(mx.outputs[0],o.inputs[0])
+        ob=texte(mot,1.72 if i<3 else 2.1,(0,Y+.01*i,.05),m); objs.append(ob); vals.append((lo.inputs[1],hi.inputs[1],e.inputs[1]))
+    billes=[bille(1.62,(-30,0,0),verre(c,.42)) for c in coul]
+    lum((-4,-5,6),2.2,420,(1,.97,.92)); lum((5,2,-4),2.5,300,(.6,.6,1)); lum((0,1.5,7),3,220,(1,.8,.9))
+    def f(t):
+        seam=[]
+        for (a0,a1),b in zip(PASS,billes):
+            k=(t-a0)/(a1-a0); u=ease(k)*.55+max(0,min(1,k))*.45; X=-9.2+18.4*u
+            b.location=(X if 0<k<1 else -30,0,.22*math.sin(k*3)); b.rotation_euler=(0,X/1.62,0); seam.append(-99 if k<=0 else 99 if k>=1 else X*(d+Y)/d)
+        for i,(lo,hi,e) in enumerate(vals):   # le mot i est à gauche de la bille i-1 et à droite de la bille i
+            hi.default_value=99 if i==0 else seam[i-1]; lo.default_value=-99 if i==3 else seam[i]
+            objs[i].hide_render=not ((i==0 or t>PASS[i-1][0]) and (i==3 or t<PASS[i][1]))
+            e.default_value=ease((t-.4)/.9) if i==0 else (1-ease((t-9.35)/.35)) if i==3 else 1
+        cam.location=(0,-11+.045*t,0)
+    anime.append(f)
+
+if plan in('grappe','fin'):
+    bg=(.007,.004,.018); monde(bg); pere,grains,tige=grappe(VIOLET); pere.scale=(.61,)*3; pere.rotation_euler=(math.radians(6),math.radians(11),.4)
+    mur([x*5+.02 for x in bg]); b=(.55,.12,1); r=(.25,.35,1)
+    L=[lum((-2.5,-5,5),1.6,520,(.95,.9,1),(1.9,0,0)),lum((6.5,2.5,2),2.5,900,r,(1.9,0,0)),lum((1.2,5,-1),4,700,b,(1.9,0,0)),lum((3,-3,-5),2,160,r,(1.9,0,0)),lum((4.4,4.5,1.4),2.2,900,b,(4.6,9,.5)),lum((-7,5,-4),2,260,r,(-8,9,-4))]; base=[l.data.energy for l in L]
+    cam=camera((-.2,-9.6,.1),(-.2,0,.1),52,1.8,8.6); random.seed(3)
+    dep=[(Vector((random.gauss(0,1),random.gauss(0,1),random.gauss(0,1))).normalized()*random.uniform(12,24),random.uniform(0,.55)) for _ in grains]
+    if plan=='grappe':
+        m,e=emission((1,.985,.97),1); mot=texte('Dionysos',1.0,(-1.62,1.2,.1),m)
+        def f(t):
+            for (o,p),(d,ret) in zip(grains,dep):
+                k=out((t-10.35-ret*.7)/(1.6-ret*.7),5); an=(1-k)*3; q=d*(1-k); o.location=p+Vector((q.x*math.cos(an)-q.y*math.sin(an),q.x*math.sin(an)+q.y*math.cos(an),q.z))
+            tige.scale=(1,1,1) if t>11.7 else (0,0,0); u=t-12
+            pere.location=(1.95,0,.22) ; pere.rotation_euler=(math.radians(6),math.radians(11),.4+.10*u if u>0 else .4+.9*u*u*.3)
+            eclat=.10+.9*ease((t-11.6)/.4)+(2.2*math.exp(-u*3.2) if u>0 else 0)
+            for l,bv in zip(L,base): l.data.energy=bv*eclat
+            e.inputs[1].default_value=ease((u-.10)/.5)*2.6; mot.hide_render=u<0
+            cam.location=(-.2,-10.6+1.0*out((t-10.4)/5.6,2),.1); cam.data.dof.focus_distance=-cam.location.y-1
+            if 0<u<.5: cam.location.x+=.05*math.sin(u*70)*math.exp(-u*9); cam.location.z+=.04*math.cos(u*61)*math.exp(-u*9)
+            mot.location.x=-1.62-.03*u
+    else:
+        def f(t):
+            u=t-27; tige.scale=(1,1,1); pere.location=(1.95,0,.22); pere.rotation_euler=(math.radians(6),math.radians(11),.8+.07*u)
+            for o,p in grains: o.location=p
+            for l,bv in zip(L,base): l.data.energy=bv*(.95*ease(u/.8+.15))
+            cam.location=(-.2,-9.7,.1)
+    anime.append(f)
+
+if plan in('appli','plans'):
+    monde((.004,.003,.008)); H=4.5; Wd=8.0
+    def ecran(imgs):
+        m=bpy.data.materials.new('ecran'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=n.nodes.new('ShaderNodeOutputMaterial'); em=n.nodes.new('ShaderNodeEmission'); em.inputs[1].default_value=1
+        uv=n.nodes.new('ShaderNodeTexCoord'); sp=n.nodes.new('ShaderNodeSeparateXYZ'); n.links.new(uv.outputs['UV'],sp.inputs[0]); prev=None; seuils=[]
+        for i in imgs:
+            t=n.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(f'{D}/{i}.png'); t.interpolation='Cubic'; n.links.new(uv.outputs['UV'],t.inputs[0])
+            if prev is None: prev=t.outputs[0]; continue
+            # balayage en biais, avec un liseré de lumière
+            ad=n.nodes.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.25; n.links.new(sp.outputs[1],ad.inputs[0]); n.links.new(sp.outputs[0],ad.inputs[2])
+            st=n.nodes.new('ShaderNodeMath'); st.operation='LESS_THAN'; n.links.new(ad.outputs[0],st.inputs[0]); mx=n.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; n.links.new(st.outputs[0],mx.inputs[0]); n.links.new(prev,mx.inputs[6]); n.links.new(t.outputs[0],mx.inputs[7])
+            co=n.nodes.new('ShaderNodeMath'); co.operation='COMPARE'; co.inputs[2].default_value=.0035; n.links.new(ad.outputs[0],co.inputs[0]); m2=n.nodes.new('ShaderNodeMix'); m2.data_type='RGBA'; n.links.new(co.outputs[0],m2.inputs[0]); n.links.new(mx.outputs[2],m2.inputs[6]); m2.inputs[7].default_value=(3,2.6,3,1)
+            prev=m2.outputs[2]; seuils.append((st.inputs[1],co.inputs[1]))
+        n.links.new(prev,em.inputs[0]); n.links.new(em.outputs[0],o.inputs[0]); return m,seuils
+    def dalle(imgs):
+        m,s=ecran(imgs); p=bpy.data.objects.new('dalle',None); sc.collection.objects.link(p)
+        bpy.ops.mesh.primitive_plane_add(size=1,location=(0,-.012,0),rotation=(math.pi/2,0,0)); e=bpy.context.object; e.scale=(Wd,H,1); e.data.materials.append(m); e.parent=p
+        bpy.ops.mesh.primitive_cube_add(size=1,location=(0,.09,0)); c=bpy.context.object; c.scale=(Wd+.10,.18,H+.10); bpy.ops.object.transform_apply(scale=True); b=c.modifiers.new('b','BEVEL'); b.width=.045; b.segments=5; c.data.materials.append(verre((.6,.45,.95),.5)); bpy.ops.object.shade_smooth(); c.parent=p
+        return p,s
+    bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,-2.42)); sol=bpy.context.object; m=bpy.data.materials.new('sol'); m.use_nodes=True; b=noeud(m,'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value=(.004,.003,.007,1); b.inputs['Roughness'].default_value=.16; sol.data.materials.append(m)
+    random.seed(11)
+    for c,x,y,r in [(VIOLET[0],-4.9,-1.5,.42),(VIN[1],-5.7,-.6,.55),(VERGER[0],4.9,-1.7,.48),(VIOLET[1],5.8,-.7,.60),(VIN[0],3.9,-2.3,.30),(VERGER[2],-3.9,-2.5,.28)]: bille(r,(x,y,-2.42+r),verre(c))
+    lum((-6,-5,7),3,300,(1,.95,1)); lum((7,3,4),3,420,(.5,.4,1)); lum((-7,4,3),3,380,(1,.35,.5)); lum((0,6,6),5,300,(.6,.4,1))
+    if plan=='appli':
+        p,s=dalle(['nuit-bienvenue','vin-bienvenue','verger-bienvenue']); cam=camera((0,-9,0),(0,0,0),50,2.8,9)
+        def f(t):
+            u=(t-16)/6
+            for (x,y),t0 in zip(s,(18,20)): v=-.05+1.4*ease((t-t0)/.55); x.default_value=v; y.default_value=v if 0<t-t0<.55 else -9
+            an=math.radians(-38+58*ease(u*.9+.05)); R=15.9-1.3*u; cam.location=(R*math.sin(an),-R*math.cos(an),-.75+1.0*u); vise(cam,(0,0,-.50)); cam.data.dof.focus_distance=R-.4
+    else:
+        A,_=dalle(['vin-bienvenue']); B,s=dalle(['nuit-reglages','verger-reglages']); cam=camera((0,-9,0),(0,0,0),60,2.2,5)
+        def f(t):
+            un=t<24.5; A.location=(0,0,0) if un else (0,60,0); B.location=(0,60,0) if un else (0,0,0)
+            if un: u=(t-22)/2.5; cam.location=(-.5+.9*u,-5.2,-.2+.3*u); vise(cam,(1.0+.25*u,0,.38),math.radians(-2)); cam.data.dof.focus_distance=5.3
+            else: u=(t-24.5)/2.5; cam.location=(.9-1.5*ease(u),-5.0-.3*u,-1.0); vise(cam,(-1.15,0,-1.45),math.radians(2)); cam.data.dof.focus_distance=5.2
+            for x,y in s: v=-.05+1.4*ease((t-25.5)/.55); x.default_value=v; y.default_value=v if 0<t-25.5<.55 else -9
+    anime.append(f)
+
+sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()
+for d_ in pr.devices: d_.use=d_.type=='OPTIX'
+cy=sc.cycles; cy.device='GPU'; cy.samples=ECH; cy.use_denoising=True; cy.denoiser='OPTIX'; cy.transmission_bounces=14; cy.max_bounces=16; cy.transparent_max_bounces=12; cy.caustics_refractive=False; cy.caustics_reflective=False; cy.use_adaptive_sampling=True; cy.seed=1
+sc.render.use_persistent_data=True; sc.render.resolution_x=W; sc.render.resolution_y=W*9//16; sc.view_settings.view_transform='AgX' if plan in('grappe','fin') else 'Standard'
+if plan in('grappe','fin'): sc.view_settings.look='AgX - Medium High Contrast'
+sc.render.image_settings.file_format='PNG'; sc.render.image_settings.compression=15; os.makedirs(f'{D}/{IM}/{plan}',exist_ok=True)
+for i in range(F0,F1+1,PAS):
+    for g in anime: g(i/FPS)
+    sc.render.filepath=f'{D}/{IM}/{plan}/{i:05d}.png'
+    if IM=='im' and os.path.exists(sc.render.filepath): continue
+    bpy.ops.render.render(write_still=True)

@@ -4,7 +4,7 @@
 
 <h1 align="center">Dionysos Glass : Discord en Rust, avec ton Vencord</h1>
 
-<p align="center">🇬🇧 <a href="README.md">English version</a></p>
+<p align="center">🇬🇧 <a href="README.md">English version</a> · 🍇 <a href="https://piwi10.github.io/dionysos-glass/fr/">Page de présentation et bande-annonce</a> · <a href="https://discord.gg/EgvSsVufhC">Serveur Discord</a></p>
 
 Client Discord **en Rust** pour Linux, Windows et macOS, avec **ton propre Vencord** et un thème glass.
 C'est un fork de [Dorion](https://github.com/SpikeHD/Dorion) 7.1.0 (Tauri + CEF/Chromium),
@@ -221,6 +221,7 @@ vencord/build.sh                Vencord épinglé + userplugins → embarqué (-
 vencord/userplugins/            tes plugins Vencord ; dionysosGlass : page de réglages, appels, fenêtres détachées
 packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) et widget Omarchy
 docs/, scripts/gen-site.py      page de présentation (textes et modèle dans scripts/site/)
+scripts/film/                   bande-annonce : scènes Blender, musique et montage, tout en code
 VERSION                         version comparée à la dernière publiée
 scripts/bump-pins.py            derniers Vencord, Shelter et Chromium dans pins.env
 themes/dionysos-glass.css       thème glass (source)

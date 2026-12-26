@@ -29,6 +29,7 @@
 <header class="rail">
   <a class="brand" href="#top"><img src="{{root}}site/logo.svg" width="44" height="44" alt=""><span>Dionysos <br>Glass</span></a>
   <nav aria-label="{{nav_label}}">
+    <a href="#film">{{nav_film}}</a>
     <a href="#look">{{nav_look}}</a>
     <a href="#sharing">{{nav_sharing}}</a>
     <a href="#keys">{{nav_keys}}</a>
@@ -36,6 +37,7 @@
     <a href="#before">{{nav_before}}</a>
   </nav>
   <div class="rail-foot">
+    <a href="https://discord.gg/EgvSsVufhC">{{discord}}</a>
     <a href="https://github.com/PIWI10/dionysos-glass">{{github}}</a>
     <a href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_name}}</a>
   </div>
@@ -63,6 +65,16 @@
   </section>
 
   <div class="sheet">
+  <section id="film">
+    <h2>{{film_h}}</h2>
+    <figure class="film">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="{{root}}site/affiche-{{lang}}.webp" aria-label="{{film_label}}">
+        <source src="{{root}}site/dionysos-{{lang}}.mp4" type="video/mp4">
+      </video>
+      <figcaption>{{film_caption}}</figcaption>
+    </figure>
+  </section>
+
   <section id="look">
     <h2>{{look_h}}</h2>
     <p>{{look_p}}</p>
@@ -131,7 +143,7 @@
     <ul class="plain">
       <li>{{b1}}</li><li>{{b2}}</li><li>{{b3}}</li><li>{{b4}}</li>
     </ul>
-    <p class="again"><a class="cta" href="#install">{{cta}}</a></p>
+    <p class="again"><a class="cta" href="#install">{{cta}}</a> <a class="ask" href="https://discord.gg/EgvSsVufhC">{{ask}}</a></p>
   </section>
 
   <footer>

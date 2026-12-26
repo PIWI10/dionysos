@@ -39,7 +39,7 @@
 <p align="center"><sub>The Dionysos Glass theme on the "sapphire" picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).</sub></p>
 <!-- vitrine:fin -->
 
-> 🍇 [Presentation page](https://piwi10.github.io/dionysos-glass/): try the theme with your own picture, in your browser.
+> 🍇 [Presentation page and trailer](https://piwi10.github.io/dionysos-glass/): try the theme with your own picture, in your browser. Questions: [Discord server](https://discord.gg/EgvSsVufhC).
 >
 > 🇫🇷 [Version française](README.fr.md)
 
@@ -254,6 +254,7 @@ vencord/build.sh                pinned Vencord + userplugins → embedded (--ins
 vencord/userplugins/            your Vencord plugins; dionysosGlass: settings page, calls, detached windows
 packaging/                      .deb (make-deb.sh, AppArmor), AUR (PKGBUILD) and the Omarchy widget
 docs/, scripts/gen-site.py      presentation page (texts and template in scripts/site/)
+scripts/film/                   trailer: Blender scenes, music and editing, all in code
 VERSION                         version compared with the latest release
 scripts/bump-pins.py            latest Vencord, Shelter and Chromium into pins.env
 themes/dionysos-glass.css       glass theme (source)

@@ -2,14 +2,14 @@ Discord in a Rust window with your own Vencord and a frosted glass theme. Fork o
 
 ## New in this version
 
-- **PC sound in screen sharing** (Linux), without the voices of the call: your viewers hear the game, not themselves.
-- **Shortcuts that work in a game**: `dionysos-glass --call toggle-mute`, `toggle-deafen`, `leave`… to bind in your desktop.
-- **Omarchy bar widget**: current voice channel, microphone and headset.
-- **Saved themes**, switched in one click; on Omarchy, the app can follow the desktop's wallpaper and accent colour live.
-- **Detached windows** (call, stream) now open on Linux.
-- **Go back to the previous version** in one click, from the settings page (Linux, macOS). macOS now updates in one click too.
-- Streams start in 1080p at 60 FPS instead of "Source, 120 FPS", and the app says when another one is using your camera.
-- Versions are now numbered by date (2026.12.0). The base is still Dorion 7.1.0.
+- **One place for the look of the app**: the "Dionysos Glass" page comes first in the settings, and opens the community themes.
+  Vencord's own "Themes" page left the menu, and Dorion's, which picks CSS files, is now called "CSS files".
+- Tabs in Vencord's pages are no longer cut.
+
+[Trailer and presentation page](https://piwi10.github.io/dionysos-glass/) · [Discord server](https://discord.gg/EgvSsVufhC)
+
+New in 2026.12.0: PC sound in screen sharing without the voices of the call (Linux), call shortcuts that work in a game, Omarchy
+bar widget, saved themes, detached windows, going back to the previous version in one click.
 
 ## Install
 
