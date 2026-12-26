@@ -108,7 +108,7 @@ if plan in('grappe','fin'):
     anime.append(f)
 
 sorte,_,lg=plan.partition('_')
-if sorte in('appli','son','plugins','suppr','stream','themes','dos'):
+if sorte in('appli','plugins','suppr','stream','themes'):
     monde((.004,.003,.008)); H=4.5; Wd=8.0; lg=lg or 'fr'
     def ecran(imgs,fondu=False):
         m=bpy.data.materials.new('ecran'); m.use_nodes=True; n=m.node_tree; n.nodes.clear(); o=n.nodes.new('ShaderNodeOutputMaterial'); em=n.nodes.new('ShaderNodeEmission'); em.inputs[1].default_value=1
@@ -184,6 +184,70 @@ if plan=='touche':
         r=ease((t-1.5)/.12); me.inputs[0].default_value=(.75+.25*r,1-.86*r,.86-.74*r,1); me.inputs[1].default_value=1+1.2*math.exp(-max(0,t-1.5)*5)*(t>1.5); lueur.data.energy=260*r
         barre.scale=(1,1,max(.001,out((t-1.5)/.28,4))); barre.hide_render=t<1.5; mic.location.z=1.05+.05*math.sin(t*1.7); mic.rotation_euler.z=.12*math.sin(t*.9)
         cam.location=(-1.2+1.5*u,-8.7+.5*u,5.6-.4*u); v=Vector((.05,.5,.66)); vise(cam,v); cam.data.dof.focus_distance=(Vector((1.5,0,.3))-cam.location).length
+    anime.append(f)
+
+if sorte in('schema','verrou'):
+    monde((.006,.003,.012)); lg=lg or 'fr'
+    def sol(z,c=(.030,.018,.065)):
+        bpy.ops.mesh.primitive_plane_add(size=60,location=(0,0,z)); o=bpy.context.object; m=bpy.data.materials.new('sol'); m.use_nodes=True; b=noeud(m,'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value=(*c,1); b.inputs['Roughness'].default_value=.20; o.data.materials.append(m)
+    def groupe(x,y,z,e=1):
+        p=bpy.data.objects.new('g',None); sc.collection.objects.link(p); p.location=(x,y,z); p.scale=(e,)*3; return p
+    def boite(p,m,dim,loc,bev,rot=0):
+        bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=dim; bpy.ops.object.transform_apply(scale=True); b=o.modifiers.new('b','BEVEL'); b.width=min(bev,min(dim)*.499); b.segments=10; bpy.ops.object.shade_smooth(); o.data.materials.append(m); o.parent=p; o.location=loc; o.rotation_euler=(0,rot,0); return o
+    def disque(p,m,ray,ep,loc):
+        bpy.ops.mesh.primitive_cylinder_add(radius=ray,depth=ep,vertices=64,rotation=(math.pi/2,0,0)); o=bpy.context.object; b=o.modifiers.new('b','BEVEL'); b.width=min(ep*.45,ray*.3); b.segments=6; bpy.ops.object.shade_smooth(); o.data.materials.append(m); o.parent=p; o.location=loc; return o
+    def arc(p,m,ray,ep,a0,a1,loc,jambes=0):
+        c=bpy.data.curves.new('arc','CURVE'); c.dimensions='3D'; c.bevel_depth=ep; c.bevel_resolution=8; c.use_fill_caps=True; sp=c.splines.new('POLY'); P=[(ray*math.cos(a0+(a1-a0)*i/40),0,ray*math.sin(a0+(a1-a0)*i/40)) for i in range(41)]
+        if jambes: P=[(P[0][0],0,P[0][2]-jambes)]+P+[(P[-1][0],0,P[-1][2]-jambes)]
+        sp.points.add(len(P)-1)
+        for q,v in zip(sp.points,P): q.co=(*v,1)
+        o=bpy.data.objects.new('arc',c); sc.collection.objects.link(o); c.materials.append(m); o.parent=p; o.location=loc; return o
+    noir,_=emission((.012,.006,.03),1)
+    VERT=(.62,1,.80); ROUGE=(1,.13,.11); BLANC=(1,.985,.97)
+
+if sorte=='schema':
+    sol(-2.45); L={'fr':('Le jeu','Leurs voix','Tes amis'),'en':('The game','Their voices','Your friends')}[lg]
+    mv,ev_=emission(VERT,1); mr,er=emission(BLANC,1); ma,ea=emission(VERT,1); mt,_=emission(BLANC,.92); mc,ec=emission(ROUGE,1.3)
+    X0,X1=-2.95,2.95; Z1,Z2=-.10,-1.42
+    jeu=groupe(X0,0,Z1,.92)   # manette
+    boite(jeu,mv,(1.0,.20,.46),(0,0,.06),.2); boite(jeu,mv,(.34,.20,.62),(-.44,0,-.10),.17,math.radians(16)); boite(jeu,mv,(.34,.20,.62),(.44,0,-.10),.17,math.radians(-16))
+    boite(jeu,noir,(.26,.06,.08),(-.30,-.10,.10),.02); boite(jeu,noir,(.08,.06,.26),(-.30,-.10,.10),.02)
+    for dx,dz in((.22,.10),(.38,.10),(.30,.18),(.30,.02)): disque(jeu,noir,.042,.06,(dx,-.10,dz))
+    voix=groupe(X0,0,Z2,.92)   # bulle
+    boite(voix,mr,(1.05,.20,.60),(0,0,.06),.2); boite(voix,mr,(.26,.18,.26),(-.26,0,-.24),.03,math.radians(45))
+    for dx in(-.26,0,.26): disque(voix,noir,.062,.06,(dx,-.10,.08))
+    amis=groupe(X1,0,Z1-.02,1.0)   # casque
+    arc(amis,ma,.48,.065,0,math.pi,(0,0,.02)); boite(amis,ma,(.24,.26,.46),(-.47,0,-.14),.11); boite(amis,ma,(.24,.26,.46),(.47,0,-.14),.11)
+    for t_,x,z in((L[0],X0,Z1-.62),(L[1],X0,Z2-.58),(L[2],X1,Z1-.62)): texte(t_,.30,(x,-.05,z),mt)
+    XM=.25; paroi=groupe(XM,0,Z2+.06); boite(paroi,verre((.55,.40,.95),.6),(.13,1.0,1.02),(0,0,0),.05)
+    croix=groupe(XM+.62,0,Z2+.06); K=[boite(croix,mc,(.085,.10,.60),(0,0,0),.04,math.radians(a_)) for a_ in(45,-45)]
+    def rang(m,x0,x1,z,n): return [(boite(None,m,(.085,.085,1),(x0+(x1-x0)*k/(n-1),0,z),.042),k/(n-1),k) for k in range(n)]
+    B1=rang(mv,X0+.92,X1-.86,Z1,25); B2=rang(mr,X0+.92,XM-.24,Z2+.06,13)
+    lum((-3,-5,7),2.4,520,(1,.95,1)); lum((6,3,4),3,620,(.45,.4,1)); a_=lum((0,5,2.4),5,900,(.55,.32,1),(0,0,-1)); a_.visible_glossy=False; al=lum((XM,-.6,Z2+1.5),.8,0,ROUGE,(XM,0,Z2-.5))
+    cam=camera((0,-11.5,.5),(0,0,.3),50,5.6,11.5)
+    onde=lambda k,t: .5+.5*math.sin(k*.95-t*11)*math.cos(k*.37+t*3.1)
+    def f(t):
+        for o,q,k in B1: av=ease((t-.35-.65*q)/.22); o.scale=(1,1,max(.001,av*(.12+.50*onde(k,t))))
+        for o,q,k in B2: av=ease((t-1.0-.42*q)/.2); o.scale=(1,1,max(.001,av*(.12+.40*onde(k+5,t))))
+        c_=ease((t-1.5)/.16); er.inputs[0].default_value=(1,.985-.855*c_,.97-.86*c_,1); eclat=math.exp(-max(0,t-1.5)*5)*(t>1.5); er.inputs[1].default_value=1+.5*eclat; al.data.energy=60*c_+240*eclat
+        for o in K: o.scale=(1,1,max(.001,out((t-1.5)/.25,4))); o.hide_render=t<1.5
+        paroi.location.x=XM+.05*eclat*math.sin((t-1.5)*60); g=ease((t-1.0)/.3); amis.scale=(1+.045*g*max(0,math.sin((t%.5)/.5*math.pi*2)),)*3; ea.inputs[1].default_value=.35+.65*g
+        u=t/4; cam.location=(-.5+1.0*u,-11.7+.6*u,.75); vise(cam,(0,0,.02)); cam.data.dof.focus_distance=11.4
+    anime.append(f)
+
+if sorte=='verrou':
+    sol(-1.45); mb,eb=emission(BLANC,1); mf,ef=emission(VERT,1); X=1.55
+    p=groupe(X,0,-.55,.86); boite(p,verre(VIOLET[0],.5,1.36),(1.75,.85,1.45),(0,0,0),.24); anse=arc(p,mb,.52,.115,0,math.pi,(0,0,.92),.75)
+    disque(p,mb,.17,.08,(0,-.47,.10)); boite(p,mb,(.13,.08,.42),(0,-.47,-.14),.03)
+    fl=groupe(X-2.35,0,2.6,1.0); boite(fl,mf,(.20,.20,.85),(0,0,.22),.06); boite(fl,mf,(.20,.20,.62),(-.17,0,-.20),.06,math.radians(-45)); boite(fl,mf,(.20,.20,.62),(.17,0,-.20),.06,math.radians(45))
+    fl.location.x=X; lum((-3,-5,7),2.4,560,(1,.95,1),(X,0,0)); lum((6,3,3),2.6,700,(.45,.4,1),(X,0,0)); a_=lum((X,5,2.4),4,1000,(.55,.32,1),(X,0,-.6)); a_.visible_glossy=False; al=lum((X,-.8,2.2),1,0,ROUGE,(X,0,.4))
+    cam=camera((0,-9.6,1),(0,0,0),50,4,9.6)
+    def f(t):
+        fer=ease((t-.82)/.18); anse.location.z=.92-.34*fer; q=t-1.0
+        chute=min(1,t/1.0)**2; z=3.9-2.45*chute if q<0 else 1.45+.40*math.sin(min(q/.5,1)*math.pi/2); fl.location.z=z; fl.rotation_euler=(0,.5*out(q/.6,3) if q>0 else 0,0)
+        c_=ease(q/.12); ef.inputs[0].default_value=tuple(a+(b-a)*c_ for a,b in zip(VERT,ROUGE))+(1,); ef.inputs[1].default_value=(1+1.2*math.exp(-max(0,q)*5)*(q>0))*(1-ease((q-.55)/.5)); k=1-ease((q-.55)/.5); fl.scale=(max(.001,k),)*3; fl.hide_render=k<.02
+        al.data.energy=320*c_*math.exp(-max(0,q)*2); eb.inputs[1].default_value=1+.8*math.exp(-max(0,q)*6)*(q>0)
+        u=t/2.5; p.location.z=-.55-.03*math.exp(-max(0,q)*9)*(q>0); cam.location=(-1.1+1.0*u,-9.9+.5*u,1.15); vise(cam,(.05,0,.72)); cam.data.dof.focus_distance=9.4
     anime.append(f)
 
 sc.render.engine='CYCLES'; pr=bpy.context.preferences.addons['cycles'].preferences; pr.compute_device_type='OPTIX'; pr.get_devices()

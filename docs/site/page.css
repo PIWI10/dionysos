@@ -46,8 +46,8 @@ code { font: 500 .88em/1.6 ui-monospace, "Cascadia Code", "SF Mono", Menlo, Cons
 
 main { margin-left: var(--rail); }
 .hero { display: flex; flex-direction: column; justify-content: center; gap: 28px; min-height: 100svh; max-width: 1080px; padding: 64px clamp(24px, 5vw, 88px); }
-.hero h1 { max-width: 6em; }
-.lead { max-width: 34em; font-size: clamp(1.1rem, 1.45vw, 1.35rem); line-height: 1.5; }
+.hero h1 { max-width: 4.6em; }
+.lead { max-width: 31em; font-size: clamp(1.1rem, 1.45vw, 1.35rem); line-height: 1.5; }
 
 .install { display: grid; gap: 12px; max-width: 660px; margin-top: 12px; }
 .systems { display: flex; flex-wrap: wrap; gap: 4px; }

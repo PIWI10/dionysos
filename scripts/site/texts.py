@@ -3,10 +3,10 @@ KEYS = "bind  = SUPER, F9, exec, dionysos-glass --call toggle-mute\n\n# {hold}\n
 G = "https://github.com/PIWI10/dionysos-glass"
 EN = dict(
   lang="en", path="", root="", other_href="fr/", other_lang="fr", other_name="Français",
-  title="Dionysos Glass: Discord, behind glass",
+  title="Dionysos Glass: Discord, but better",
   description="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and screen sharing with the PC's sound on Linux.",
   skip="Skip to content", nav_label="On this page", nav_film="The film", nav_look="Your picture", nav_sharing="Screen sharing", nav_keys="Shortcuts", nav_trust="What it runs", nav_before="Before you install",
-  github="Code on GitHub", h1="Discord, behind glass",
+  github="Code on GitHub", h1="Discord, but better",
   lead="Your picture stays sharp in the middle, the columns around it turn to frosted glass. Voice, video and screen sharing work, and Vencord is already inside.",
   systems="Your system", copy="Copy", copied="Copied", download="Or download the file for your system",
   note_linux="Downloads the latest release, checks it and installs it for your user only.",
@@ -53,10 +53,10 @@ EN = dict(
 )
 FR = dict(
   lang="fr", path="fr/", root="../", other_href="../", other_lang="en", other_name="English",
-  title="Dionysos Glass : Discord, derrière le verre",
+  title="Dionysos Glass : Discord, en mieux",
   description="Un client Discord libre pour Linux, Windows et macOS : du verre dépoli qui prend la couleur de ton image, Vencord intégré, et le partage d'écran avec le son du PC sous Linux.",
   skip="Aller au contenu", nav_label="Sur cette page", nav_film="Le film", nav_look="Ton image", nav_sharing="Partage d'écran", nav_keys="Raccourcis", nav_trust="Ce qui tourne", nav_before="Avant d'installer",
-  github="Le code sur GitHub", h1="Discord, derrière le verre",
+  github="Le code sur GitHub", h1="Discord, en mieux",
   lead="Ton image reste nette au centre, les colonnes autour deviennent du verre dépoli. Le vocal, la vidéo et le partage d'écran marchent, et Vencord est déjà dedans.",
   systems="Ton système", copy="Copier", copied="Copié", download="Ou télécharger le fichier de ton système",
   note_linux="Télécharge la dernière version, la vérifie et l'installe pour ton utilisateur seulement.",
