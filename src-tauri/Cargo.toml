@@ -1,7 +1,7 @@
 [package]
-name = "dionysos-glass"
+name = "dionysos"
 version = "7.1.0"
-description = "Dionysos Glass : client Discord en Rust (fork de Dorion, CEF) avec Vencord compilé en local"
+description = "Dionysos : client Discord en Rust (fork de Dorion, CEF) avec Vencord compilé en local"
 authors = ["SpikeHD", "PIWI10"]
 license = "GPL-3.0-only"
 repository = ""
@@ -17,9 +17,9 @@ tauri-build = { version = "~2.7.2", features = [] }
 
 [dependencies]
 base64 = "0.22"
-# Dionysos Glass : image de fond du thème (--wallpaper), sur les trois systèmes
+# Dionysos : image de fond du thème (--wallpaper), sur les trois systèmes
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
-# Dionysos Glass : vérification des mises à jour, empreinte du thème, nom du profil CEF
+# Dionysos : vérification des mises à jour, empreinte du thème, nom du profil CEF
 sha2 = "0.10"
 dirs = "6.0"
 include-flate = "0.3"
@@ -39,7 +39,7 @@ tauri-plugin-autostart = "2.5"
 tauri-plugin-http = "2.5"
 tauri-plugin-prevent-default = "2.1.2"
 window-vibrancy = { version = "0.6.0", optional = true }
-# Dionysos Glass : OpenSSL intégré (Linux), le paquet marche avec ou sans OpenSSL 3 sur la machine
+# Dionysos : OpenSSL intégré (Linux), le paquet marche avec ou sans OpenSSL 3 sur la machine
 reqwest = { version = "0.12", features = ["blocking", "native-tls-vendored"] }
 phf = { version = "0.13", features = ["macros"] }
 sysinfo = { version = "0.37", optional = true }

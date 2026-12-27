@@ -35,14 +35,14 @@ pub struct Args {
   pub profile: Option<String>,
 
   #[options(
-    help = "Dionysos Glass: set the glass theme's background picture (a file, or \"none\"), then exit",
+    help = "Dionysos: set the glass theme's background picture (a file, or \"none\"), then exit",
     meta = "PICTURE"
   )]
   pub wallpaper: Option<String>,
 
   #[cfg(unix)]
   #[options(
-    help = "Dionysos Glass: act on the running app's call, then exit (toggle-mute, mute, unmute, toggle-deafen, toggle-camera, leave, status, follow)",
+    help = "Dionysos: act on the running app's call, then exit (toggle-mute, mute, unmute, toggle-deafen, toggle-camera, leave, status, follow)",
     meta = "ACTION"
   )]
   pub call: Option<String>,
@@ -70,7 +70,7 @@ static PARSED_ARGS: LazyLock<Args> = LazyLock::new(Args::parse);
 
 pub fn is_help() -> bool {
   if PARSED_ARGS.help {
-    println!("Usage: dionysos-glass [OPTIONS]\n\n{}", Args::usage());
+    println!("Usage: dionysos [OPTIONS]\n\n{}", Args::usage());
   }
   PARSED_ARGS.help
 }
@@ -106,7 +106,7 @@ pub fn get_profile() -> Option<String> {
   PARSED_ARGS.profile.clone()
 }
 
-/// Dionysos Glass : image de fond demandée par `--wallpaper`.
+/// Dionysos : image de fond demandée par `--wallpaper`.
 pub fn get_wallpaper() -> Option<String> {
   PARSED_ARGS.wallpaper.clone()
 }

@@ -1,4 +1,4 @@
-// Smoke test de Dionysos Glass, appli installée et lancée avec un port de débogage (CDP).
+// Smoke test de Dionysos, appli installée et lancée avec un port de débogage (CDP).
 //   node check.mjs <port> <capture.png>
 // Attend la page Discord, vérifie Shelter, le Vencord embarqué, le plugin témoin, le thème glass
 // et les API WebRTC, enregistre une capture (page de connexion : aucune donnée personnelle).
@@ -177,5 +177,5 @@ if (failures.length) {
   console.error(`✗ failed: ${failures.join(", ")}`);
   process.exit(1);
 }
-console.log("✓ Dionysos Glass runs: Discord, Shelter, embedded Vencord, glass theme, WebRTC");
+console.log("✓ Dionysos runs: Discord, Shelter, embedded Vencord, glass theme, WebRTC");
 process.exit(0);

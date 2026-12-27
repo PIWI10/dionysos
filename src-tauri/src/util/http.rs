@@ -15,7 +15,7 @@ use reqwest::{
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Dionysos Glass : ces clients téléchargent des adresses données par la page (thèmes, images,
+/// Dionysos : ces clients téléchargent des adresses données par la page (thèmes, images,
 /// plugins). Une page piégée s'en servait pour lire le réseau local : box, NAS, services de ce PC,
 /// machines Tailscale. Seules les adresses publiques sont acceptées, redirections et DNS compris.
 fn is_public(ip: IpAddr) -> bool {

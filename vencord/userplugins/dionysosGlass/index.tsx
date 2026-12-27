@@ -1,9 +1,9 @@
 /*
- * Dionysos Glass : plugin livré avec l'appli.
+ * Dionysos : plugin livré avec l'appli.
  * - Témoin : signale que le Vencord embarqué est bien chargé (window.__DIONYSOS_VENCORD__).
  * - Appels : télécommande, qualité de stream par défaut, caméra occupée (calls.ts).
  * - Fenêtres détachées aux couleurs du thème (popouts.ts).
- * - Page « Dionysos Glass » dans les réglages : image de fond, transparence, flou, accent, mises à jour.
+ * - Page « Dionysos » dans les réglages : image de fond, transparence, flou, accent, mises à jour.
  */
 import SettingsPlugin from "@plugins/_core/settings";
 import { removeFromArray } from "@utils/misc";
@@ -38,7 +38,7 @@ function onePlaceForThemes() {
 
 export default definePlugin({
     name: "DionysosGlass",
-    description: "Dionysos Glass settings page: background picture, transparency, blur, accent colour and updates.",
+    description: "Dionysos settings page: background picture, transparency, blur, accent colour and updates.",
     authors: [{ name: "PIWI10", id: 0n }],
     required: true,
     // Démarre dès le chargement de la page, même avant la connexion.
@@ -60,7 +60,7 @@ export default definePlugin({
         onePlaceForThemes();
         SettingsPlugin.customEntries.push({
             key: KEY,
-            title: "Dionysos Glass",
+            title: "Dionysos",
             Component: GlassTab,
             Icon: GrapesIcon
         });

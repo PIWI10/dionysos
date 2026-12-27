@@ -1,4 +1,5 @@
-/// Dossier propre à Dionysos Glass (config, données, cache) : ne partage rien avec un Dorion installé.
+/// Dossier propre à Dionysos (config, données, cache) : ne partage rien avec un Dorion installé.
+/// Garde le nom d'avant (« Dionysos Glass ») : le dossier de la session en dépend, le changer déconnecterait tout le monde.
 pub const APP_DIR: &str = "dionysos-glass";
 
 use std::{fs, path::PathBuf};

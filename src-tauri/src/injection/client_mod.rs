@@ -1,4 +1,4 @@
-//! Client mods de Dionysos Glass.
+//! Client mods de Dionysos.
 //!
 //! Différence avec Dorion : aucun code n'est téléchargé au lancement.
 //! - Shelter est celui embarqué dans le binaire (`injection/shelter.js`, commit + sha256 de

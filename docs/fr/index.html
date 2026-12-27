@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dionysos Glass : Discord, en mieux</title>
+<title>Dionysos : Discord, en mieux</title>
 <meta name="description" content="Un client Discord libre pour Linux, Windows et macOS : du verre dépoli qui prend la couleur de ton image, Vencord intégré, et le partage d'écran avec le son du PC sous Linux.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
-<meta property="og:title" content="Dionysos Glass : Discord, en mieux">
+<meta property="og:title" content="Dionysos : Discord, en mieux">
 <meta property="og:description" content="Un client Discord libre pour Linux, Windows et macOS : du verre dépoli qui prend la couleur de ton image, Vencord intégré, et le partage d'écran avec le son du PC sous Linux.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://piwi10.github.io/dionysos-glass/fr/">
-<meta property="og:image" content="https://piwi10.github.io/dionysos-glass/site/partage.jpg">
+<meta property="og:url" content="https://piwi10.github.io/dionysos/fr/">
+<meta property="og:image" content="https://piwi10.github.io/dionysos/site/partage.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1540">
-<link rel="canonical" href="https://piwi10.github.io/dionysos-glass/fr/">
-<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos-glass/">
-<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos-glass/fr/">
+<link rel="canonical" href="https://piwi10.github.io/dionysos/fr/">
+<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos/">
+<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos/fr/">
 <link rel="icon" href="../site/logo.svg" type="image/svg+xml">
 <link rel="preload" href="../site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../site/nuit.webp" as="image">
@@ -27,7 +27,7 @@
 <div class="wall" aria-hidden="true"></div>
 
 <header class="rail">
-  <a class="brand" href="#top"><img src="../site/logo.svg" width="44" height="44" alt=""><span>Dionysos <br>Glass</span></a>
+  <a class="brand" href="#top"><img src="../site/logo.svg" width="44" height="44" alt=""><span>Dionysos</span></a>
   <nav aria-label="Sur cette page">
     <a href="#film">Le film</a>
     <a href="#look">Ton image</a>
@@ -39,7 +39,7 @@
   </nav>
   <div class="rail-foot">
     <a href="https://discord.gg/EgvSsVufhC">Serveur Discord</a>
-    <a href="https://github.com/PIWI10/dionysos-glass">Le code sur GitHub</a>
+    <a href="https://github.com/PIWI10/dionysos">Le code sur GitHub</a>
     <a href="../" hreflang="en" lang="en">English</a>
   </div>
 </header>
@@ -50,18 +50,18 @@
     <p class="lead">Ton image reste nette au centre, les colonnes autour deviennent du verre dépoli. Le vocal, la vidéo et le partage d'écran marchent, et Vencord est déjà dedans.</p>
     <div class="install" id="install">
       <div class="systems" role="tablist" aria-label="Ton système">
-        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="Télécharge la dernière version, la vérifie et l'installe pour ton utilisateur seulement.">Linux</button>
-        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-glass-bin" data-note="Depuis l'AUR. Ton assistant AUR s'occupe des mises à jour.">Arch, Omarchy</button>
-        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb &amp;&amp; sudo apt install ./dionysos-glass-amd64.deb" data-note="En paquet système. À préférer sous Ubuntu 23.10 et plus.">Ubuntu, Debian, Mint</button>
-        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex" data-note="Dans une fenêtre PowerShell, sous Windows 10 ou 11.">Windows</button>
-        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="Pour les Mac à puce Apple.">macOS</button>
+        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash" data-note="Télécharge la dernière version, la vérifie et l'installe pour ton utilisateur seulement.">Linux</button>
+        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-bin" data-note="Depuis l'AUR. Ton assistant AUR s'occupe des mises à jour.">Arch, Omarchy</button>
+        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos/releases/latest/download/dionysos-amd64.deb &amp;&amp; sudo apt install ./dionysos-amd64.deb" data-note="En paquet système. À préférer sous Ubuntu 23.10 et plus.">Ubuntu, Debian, Mint</button>
+        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.ps1 | iex" data-note="Dans une fenêtre PowerShell, sous Windows 10 ou 11.">Windows</button>
+        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash" data-note="Pour les Mac à puce Apple.">macOS</button>
       </div>
       <div class="command" id="cmd" role="tabpanel" aria-labelledby="t-linux">
-        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash</code>
+        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash</code>
         <button class="copy" type="button">Copier</button>
       </div>
       <p class="note" aria-live="polite">Télécharge la dernière version, la vérifie et l'installe pour ton utilisateur seulement.</p>
-      <p class="note"><a href="https://github.com/PIWI10/dionysos-glass/releases/latest">Ou télécharger le fichier de ton système</a></p>
+      <p class="note"><a href="https://github.com/PIWI10/dionysos/releases/latest">Ou télécharger le fichier de ton système</a></p>
     </div>
   </section>
 
@@ -69,7 +69,7 @@
   <section id="film">
     <h2>Cinquante secondes pour le voir</h2>
     <figure class="film">
-      <video controls playsinline preload="none" width="1920" height="1080" poster="../site/affiche-fr.webp" aria-label="Bande-annonce de Dionysos Glass">
+      <video controls playsinline preload="none" width="1920" height="1080" poster="../site/affiche-fr.webp" aria-label="Bande-annonce de Dionysos">
         <source src="../site/dionysos-fr.mp4" type="video/mp4">
       </video>
       <figcaption>Avec le son. L'appli à l'écran est la vraie, sur son propre serveur Discord.</figcaption>
@@ -108,7 +108,7 @@
       <figcaption>Une miniature de la fenêtre, dessinée par cette page.</figcaption>
     </figure>
     <figure class="shot">
-      <img src="../site/appli-fr.webp" width="1920" height="1080" loading="lazy" alt="Dionysos Glass avec une image de raisins en verre rouge : colonnes dépolies, boutons et liens orange">
+      <img src="../site/appli-fr.webp" width="1920" height="1080" loading="lazy" alt="Dionysos avec une image de raisins en verre rouge : colonnes dépolies, boutons et liens orange">
       <figcaption>La même image, dans la vraie appli.</figcaption>
     </figure>
   </section>
@@ -129,7 +129,7 @@
 
   <section id="sharing">
     <h2>Tes amis entendent le jeu, pas leur propre voix</h2>
-    <p>Sous Linux, un navigateur qui partage le son du PC renvoie aussi les voix de l'appel : chacun s'entend en écho. Dionysos Glass mélange toutes les applis sauf Discord et n'envoie que ça.</p>
+    <p>Sous Linux, un navigateur qui partage le son du PC renvoie aussi les voix de l'appel : chacun s'entend en écho. Dionysos mélange toutes les applis sauf Discord et n'envoie que ça.</p>
     <div class="routes">
       <ul><li>Jeu</li><li>Musique</li><li>Vidéo</li></ul>
       <p class="to viewers">part chez ceux qui regardent</p>
@@ -142,17 +142,17 @@
   <section id="keys">
     <h2>Coupe ton micro sans quitter le jeu</h2>
     <p>Toute touche que ton bureau sait lier peut piloter l'appel : micro, casque, caméra, quitter. Avec Hyprland :</p>
-    <pre><code>bind  = SUPER, F9, exec, dionysos-glass --call toggle-mute
+    <pre><code>bind  = SUPER, F9, exec, dionysos --call toggle-mute
 
 # maintenir pour parler
-bind  = , mouse:276, exec, dionysos-glass --call unmute
-bindr = , mouse:276, exec, dionysos-glass --call mute</code></pre>
-    <p>Sous <a href="https://omarchy.org">Omarchy</a>, un <a href="https://github.com/PIWI10/dionysos-glass/blob/glass/README.fr.md#utilisation">widget de barre</a> montre le salon en cours, ton micro et ton casque, et le thème peut suivre ton fond d'écran en direct.</p>
+bind  = , mouse:276, exec, dionysos --call unmute
+bindr = , mouse:276, exec, dionysos --call mute</code></pre>
+    <p>Sous <a href="https://omarchy.org">Omarchy</a>, un <a href="https://github.com/PIWI10/dionysos/blob/glass/README.fr.md#utilisation">widget de barre</a> montre le salon en cours, ton micro et ton casque, et le thème peut suivre ton fond d'écran en direct.</p>
   </section>
 
   <section id="trust">
     <h2>Rien n'est téléchargé et lancé dans ton dos</h2>
-    <p>Dionysos Glass est un fork de <a href="https://github.com/SpikeHD/Dorion">Dorion</a>, qui télécharge ses mods à chaque lancement. Ici, ils font partie de l'appli.</p>
+    <p>Dionysos est un fork de <a href="https://github.com/SpikeHD/Dorion">Dorion</a>, qui télécharge ses mods à chaque lancement. Ici, ils font partie de l'appli.</p>
     <dl>
       <div><dt>Mods figés</dt><dd>Vencord, Shelter et leurs plugins sont fixés à des versions connues, contrôlées à la compilation.</dd></div>
       <div><dt>Bac à sable actif</dt><dd>Sous Linux, les pages web tournent dans le bac à sable de Chromium, que Dorion coupe.</dd></div>
@@ -164,13 +164,13 @@ bindr = , mouse:276, exec, dionysos-glass --call mute</code></pre>
   <section id="before">
     <h2>Avant d'installer</h2>
     <ul class="plain">
-      <li>Il n'est pas plus léger que Vesktop : le moteur reste Chromium.</li><li>Les clients modifiés enfreignent les conditions de Discord. Le risque est pour toi.</li><li>Les versions Windows et macOS ne sont pas signées : ton système t'avertira la première fois.</li><li>Le son partagé sans écho et le bac à sable concernent Linux. Les autres limites sont <a href="https://github.com/PIWI10/dionysos-glass/blob/glass/README.fr.md#limites-connues">écrites noir sur blanc</a>.</li>
+      <li>Il n'est pas plus léger que Vesktop : le moteur reste Chromium.</li><li>Les clients modifiés enfreignent les conditions de Discord. Le risque est pour toi.</li><li>Les versions Windows et macOS ne sont pas signées : ton système t'avertira la première fois.</li><li>Le son partagé sans écho et le bac à sable concernent Linux. Les autres limites sont <a href="https://github.com/PIWI10/dionysos/blob/glass/README.fr.md#limites-connues">écrites noir sur blanc</a>.</li>
     </ul>
-    <p class="again"><a class="cta" href="#install">Installer Dionysos Glass</a> <a class="ask" href="https://discord.gg/EgvSsVufhC">Poser une question sur le serveur Discord</a></p>
+    <p class="again"><a class="cta" href="#install">Installer Dionysos</a> <a class="ask" href="https://discord.gg/EgvSsVufhC">Poser une question sur le serveur Discord</a></p>
   </section>
 
   <footer>
-    <p>Logiciel libre, <a href="https://github.com/PIWI10/dionysos-glass/blob/glass/LICENSE">GPL-3.0</a>, par <a href="https://github.com/PIWI10">PIWI10</a>, d'après le travail de SpikeHD et des contributeurs de Dorion. Client non officiel, sans lien avec Discord Inc. Cette page ne charge rien depuis d'autres sites et ne te suit pas.</p>
+    <p>Logiciel libre, <a href="https://github.com/PIWI10/dionysos/blob/glass/LICENSE">GPL-3.0</a>, par <a href="https://github.com/PIWI10">PIWI10</a>, d'après le travail de SpikeHD et des contributeurs de Dorion. Client non officiel, sans lien avec Discord Inc. Cette page ne charge rien depuis d'autres sites et ne te suit pas.</p>
   </footer>
   </div>
 </main>

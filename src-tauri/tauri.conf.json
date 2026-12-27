@@ -25,7 +25,8 @@
       "digestAlgorithm": "sha256",
       "timestampUrl": "",
       "nsis": {
-        "languages": ["English", "French"]
+        "languages": ["English", "French"],
+        "installerHooks": "./windows/hooks.nsh"
       }
     },
     "longDescription": "",
@@ -51,8 +52,8 @@
       }
     }
   },
-  "productName": "Dionysos Glass",
-  "mainBinaryName": "dionysos-glass",
+  "productName": "Dionysos",
+  "mainBinaryName": "dionysos",
   "version": "7.1.0",
   "identifier": "com.piwi10.dionysos-glass",
   "plugins": {

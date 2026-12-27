@@ -1,9 +1,9 @@
 <!-- vitrine:debut -->
 <p align="center">
-  <img src="docs/vitrine/logo.png" width="200" alt="Dionysos Glass logo">
+  <img src="docs/vitrine/logo.png" width="200" alt="Dionysos logo">
 </p>
 
-<h1 align="center">Dionysos Glass: Discord in Rust, with your own Vencord</h1>
+<h1 align="center">Dionysos: Discord in Rust, with your own Vencord</h1>
 
 <p align="center"><b>A Discord client in a Rust window, with voice, screen sharing and your own Vencord built in.</b></p>
 
@@ -34,12 +34,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/vitrine/hero.png" width="100%" alt="The Dionysos Glass theme on the &quot;sapphire&quot; picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).">
+  <img src="docs/vitrine/hero.png" width="100%" alt="The Dionysos theme on the &quot;sapphire&quot; picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).">
 </p>
-<p align="center"><sub>The Dionysos Glass theme on the "sapphire" picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).</sub></p>
+<p align="center"><sub>The Dionysos theme on the "sapphire" picture: frosted glass columns, sharp picture in the middle (names and avatars blurred).</sub></p>
 <!-- vitrine:fin -->
 
-> 🍇 [Presentation page and trailer](https://piwi10.github.io/dionysos-glass/): try the theme with your own picture, in your browser. Questions: [Discord server](https://discord.gg/EgvSsVufhC).
+> 🍇 [Presentation page and trailer](https://piwi10.github.io/dionysos/): try the theme with your own picture, in your browser. Questions: [Discord server](https://discord.gg/EgvSsVufhC).
 >
 > 🇫🇷 [Version française](README.fr.md)
 
@@ -50,10 +50,10 @@ under the same GPL-3.0 licence.
 > Dorion's original README is kept in [`README.dorion.md`](README.dorion.md).
 
 <p align="center">
-  <img src="docs/demo.gif" width="760" alt="Dionysos Glass with three backgrounds: the frosted glass columns take the colour of the picture">
+  <img src="docs/demo.gif" width="760" alt="Dionysos with three backgrounds: the frosted glass columns take the colour of the picture">
 </p>
 
-<sub>Real captures of the app, one per background picture (`dionysos-glass --wallpaper`). Names, avatars and server icons are blurred.</sub>
+<sub>Real captures of the app, one per background picture (`dionysos --wallpaper`). Names, avatars and server icons are blurred.</sub>
 
 <table>
   <tr>
@@ -73,9 +73,9 @@ under the same GPL-3.0 licence.
 Dorion already runs Discord in a Rust window, **with voice and screen sharing** on Linux (it ships
 CEF since 7.0). But on every launch it downloads code and injects it into your logged-in session
 (Vencord "devbuild", Shelter and 13 Shelter plugins), with no pinned version, and it turns
-Chromium's sandbox off. Dionysos Glass fixes that:
+Chromium's sandbox off. Dionysos fixes that:
 
-| | Dorion 7.1.0 | Dionysos Glass |
+| | Dorion 7.1.0 | Dionysos |
 |---|---|---|
 | Vencord | downloaded on every launch (devbuild) | **your local build**: pinned Vencord + your plugins |
 | Shelter | downloaded on every launch | embedded at build time, **commit + sha256 pinned** |
@@ -90,7 +90,7 @@ Chromium's sandbox off. Dionysos Glass fixes that:
 | Folders | `~/.config/dorion`… | `dionysos-glass` folders (lives next to Dorion and Vesktop) |
 | Install | packages, or build from source | **one command** (prebuilt), or build from source |
 
-The sandbox and WebRTC rows are about Linux, where Dorion (and so Dionysos Glass) bundles CEF.
+The sandbox and WebRTC rows are about Linux, where Dorion (and so Dionysos) bundles CEF.
 On Windows and macOS the app uses the system webview (WebView2, WebKit), as Dorion does.
 
 ## Platforms
@@ -125,17 +125,17 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 - **Share your screen with the PC's sound** (Linux): games, music and videos are heard, the voices of the call are not,
   so nobody hears themselves. It needs PipeWire and its tools (`pw-loopback`, `pw-dump`, `pw-link`), present on current
   desktops; without them the share works, silently. Default quality: 1080p at 60 FPS if yours was "Source" or 120 FPS.
-- **Shortcuts that work in a game**: `dionysos-glass --call toggle-mute` (and `mute`, `unmute`, `toggle-deafen`,
+- **Shortcuts that work in a game**: `dionysos --call toggle-mute` (and `mute`, `unmute`, `toggle-deafen`,
   `toggle-camera`, `leave`) acts on the running app at once. Bind it in your desktop; see [Usage](#usage).
 - **[Omarchy](https://omarchy.org) bar widget**: the current voice channel, your microphone and headset, one click away.
 - **Detached windows** (call, stream) on Linux too, with the theme.
 - Dorion's features are kept: settings, title bar, global push-to-talk, tray icon, notifications,
   Rich Presence (rsRPC), multiple profiles, Dorion themes and plugins.
-- **Dionysos Glass** theme: your background picture, sharp in the middle; **frosted glass** columns (a
+- **Dionysos** theme: your background picture, sharp in the middle; **frosted glass** columns (a
   blurred copy of the same picture, aligned underneath); glass menus; underlined PinDMs categories. Nothing is
   blurred live: both pictures are prepared once, in Rust, and embedded in the CSS. Without a picture: a
   violet night gradient.
-- **Settings page** (Discord settings → Dionysos Glass, in English or French): picture, veil, column tint, blur
+- **Settings page** (Discord settings → Dionysos, in English or French): picture, veil, column tint, blur
   and accent colour, applied at once. The accent comes from the picture, from the current
   Omarchy theme, or from you; button text always stays readable (contrast of 4.5 or more).
 - **Saved themes**: keep several looks and switch in one click. On Omarchy, the app can follow the desktop's wallpaper and
@@ -151,29 +151,29 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 **Linux and macOS** — nothing to build, no Rust, Node or ImageMagick:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash
 ```
 
 **Windows** — in a PowerShell window (Start menu → PowerShell; not Win+R, which the antivirus treats as suspicious):
 
 ```powershell
-irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex
+irm https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.ps1 | iex
 ```
 
-Both download the latest [release](https://github.com/PIWI10/dionysos-glass/releases/latest), check it
-against `SHA256SUMS` and install it for your user only. On Linux you get a `dionysos-glass` command and a
-"Dionysos Glass" launcher that handles `discord://` links; on macOS, `~/Applications/Dionysos Glass.app`;
+Both download the latest [release](https://github.com/PIWI10/dionysos/releases/latest), check it
+against `SHA256SUMS` and install it for your user only. On Linux you get a `dionysos` command and a
+"Dionysos" launcher that handles `discord://` links; on macOS, `~/Applications/Dionysos.app`;
 on Windows, a Start menu entry. Vesktop is left alone.
 
 **Debian, Ubuntu, Mint**, as a system package. Preferred on Ubuntu 23.10 and newer: its AppArmor profile covers a file
 only root can change, while the one `install.sh` sets covers a file in your home folder:
 
 ```bash
-curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
-sudo apt install ./dionysos-glass-amd64.deb
+curl -fLO https://github.com/PIWI10/dionysos/releases/latest/download/dionysos-amd64.deb
+sudo apt install ./dionysos-amd64.deb
 ```
 
-**Arch**: `yay -S dionysos-glass-bin` ([AUR](https://aur.archlinux.org/packages/dionysos-glass-bin)).
+**Arch**: `yay -S dionysos-bin` ([AUR](https://aur.archlinux.org/packages/dionysos-bin)).
 
 ```bash
 bash install.sh --uninstall     # Linux / macOS: removes the app, keeps your settings
@@ -182,39 +182,39 @@ bash install.sh --from-source   # Linux: builds from a clone (Rust 1.96+, Node +
 
 ## Usage
 
-- **Look**: Discord settings → **Dionysos Glass**. The settings are kept in `glass.json` in the app's folder
+- **Look**: Discord settings → **Dionysos**. The settings are kept in `glass.json` in the app's folder
   (`~/.config/dionysos-glass` on Linux), next to your picture.
-- **Shortcuts for calls**: bind `dionysos-glass --call <action>` in your desktop (on macOS, the command is
-  `~/Applications/Dionysos\ Glass.app/Contents/MacOS/dionysos-glass`). With Hyprland:
+- **Shortcuts for calls**: bind `dionysos --call <action>` in your desktop (on macOS, the command is
+  `~/Applications/Dionysos.app/Contents/MacOS/dionysos`). With Hyprland:
 
   ```
-  bind = SUPER, F9, exec, dionysos-glass --call toggle-mute
+  bind = SUPER, F9, exec, dionysos --call toggle-mute
   # hold to talk: open the microphone while the key is down
-  bind = , mouse:276, exec, dionysos-glass --call unmute
-  bindr = , mouse:276, exec, dionysos-glass --call mute
+  bind = , mouse:276, exec, dionysos --call unmute
+  bindr = , mouse:276, exec, dionysos --call mute
   ```
 
   For your own bar or script: `--call status` prints the call as one line of JSON, `--call follow` prints a line at each change.
 - **Omarchy widget** (left click: the call's card; right click: mute; middle click: deafen):
 
   ```bash
-  git clone --depth 1 https://github.com/PIWI10/dionysos-glass /tmp/dionysos-glass
-  cp -r /tmp/dionysos-glass/packaging/omarchy-widget ~/.config/omarchy/plugins/piwi.dionysos-glass
-  omarchy-shell shell rescanPlugins; omarchy bar put piwi.dionysos-glass --section right
+  git clone --depth 1 https://github.com/PIWI10/dionysos /tmp/dionysos
+  cp -r /tmp/dionysos/packaging/omarchy-widget ~/.config/omarchy/plugins/piwi.dionysos
+  omarchy-shell shell rescanPlugins; omarchy bar put piwi.dionysos --section right
   ```
-- **From a terminal** (scripts, theme switchers): `dionysos-glass --wallpaper <picture>`, then Ctrl+R in the app;
+- **From a terminal** (scripts, theme switchers): `dionysos --wallpaper <picture>`, then Ctrl+R in the app;
   `--wallpaper none` goes back to the gradient.
 - **Add a Vencord plugin** (needs a clone, git, Node and pnpm): create `vencord/userplugins/<name>/index.ts`,
   then `vencord/build.sh --install` and restart the app. Your build takes precedence over the one inside
   the app. The `dionysosGlass` witness plugin shows the shape.
 - **Theme**: the app writes `dionysos-glass.css` in its themes folder and rebuilds it when your settings or the app
   change. To edit the CSS by hand, copy it under another name and pick that one in Dorion's settings.
-- **Updates**: Discord settings → Dionysos Glass → Check for updates. The notice at launch can be turned off in
+- **Updates**: Discord settings → Dionysos → Check for updates. The notice at launch can be turned off in
   Dorion's settings.
 - **Troubleshooting** (Linux):
-  - `dionysos-glass --safemode` starts without the mods, the theme and the plugins;
-  - `DIONYSOS_NO_SANDBOX=1 dionysos-glass` turns Chromium's sandbox off;
-  - `DORION_DEBUG_PORT=9334 dionysos-glass` opens Chromium's dev tools port (CDP): any program on the computer can then drive your session, so close the app when done;
+  - `dionysos --safemode` starts without the mods, the theme and the plugins;
+  - `DIONYSOS_NO_SANDBOX=1 dionysos` turns Chromium's sandbox off;
+  - `DORION_DEBUG_PORT=9334 dionysos` opens Chromium's dev tools port (CDP): any program on the computer can then drive your session, so close the app when done;
   - `DORION_EXTRA_CEF_ARGS="name=value;…"` adds Chromium switches.
 
 ## Updating
@@ -285,7 +285,7 @@ the number of the latest version, and downloads nothing until you click.
 - Vencord plugin missing from the web build: **ShikiCodeblocks**. Translate uses Google (DeepL would
   need native code).
 - **Video on Linux**: Linux CEF cannot encode H264 while Discord's web client offers H264 first, so camera
-  and screen share reached nobody. Dionysos Glass removes H264 from the codecs offered to the voice server
+  and screen share reached nobody. Dionysos removes H264 from the codecs offered to the voice server
   when the engine cannot encode it: the server picks VP8. Confirmed on a real call (camera and screen share, Tailscale on).
   Two apps cannot use the same webcam at once: the app says so when yours is taken. VP8 is encoded by the processor:
   1080p at 60 FPS takes about two cores. The graphics card is not used: this engine only offers it for AV1, on some cards.

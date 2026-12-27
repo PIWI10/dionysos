@@ -43,7 +43,7 @@ js = f"""/* Généré par scripts/gen-vendored-shelter.py : ne pas modifier à l
           return Promise.resolve(new Response(files[key], {{ status: 200, headers: {{ "content-type": type }} }}));
         }}
         console.warn("[Dionysos] téléchargement bloqué : " + key);
-        return Promise.reject(new TypeError("Dionysos Glass : téléchargement bloqué " + key));
+        return Promise.reject(new TypeError("Dionysos : téléchargement bloqué " + key));
       }}
     }}
     return realFetch(input, init);

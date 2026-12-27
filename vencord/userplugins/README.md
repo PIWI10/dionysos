@@ -4,10 +4,10 @@ Chaque dossier ici est un plugin Vencord (`<nom>/index.ts` ou `index.tsx`, avec 
 copié dans `src/userplugins/` de Vencord au moment de la compilation.
 
 ```bash
-vencord/build.sh --install   # recompile Vencord avec ces plugins (prioritaire), puis relance Dionysos Glass
+vencord/build.sh --install   # recompile Vencord avec ces plugins (prioritaire), puis relance Dionysos
 ```
 
 Doc des plugins : https://docs.vencord.dev/installing/custom-plugins/
 
-`dionysosGlass/` fait partie de l'appli : c'est la page de réglages « Dionysos Glass » (image, transparence, flou,
+`dionysosGlass/` fait partie de l'appli : c'est la page de réglages « Dionysos » (image, transparence, flou,
 couleur, mises à jour). Le retirer enlève cette page.

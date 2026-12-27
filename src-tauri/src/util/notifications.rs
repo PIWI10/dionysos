@@ -35,7 +35,7 @@ pub fn send_notification(
 
   let app = win.app_handle();
 
-  // Dionysos Glass : hors Windows, c'est l'icône de l'appli qui est affichée ; rien à télécharger.
+  // Dionysos : hors Windows, c'est l'icône de l'appli qui est affichée ; rien à télécharger.
   #[cfg(not(target_os = "windows"))]
   let icon = {
     drop(icon);
@@ -130,7 +130,7 @@ fn send_notification_internal_other(
 
   let win = app.get_webview_window("main");
 
-  // Dionysos Glass : le texte vient des messages reçus. Sans échappement, le bureau interpréterait
+  // Dionysos : le texte vient des messages reçus. Sans échappement, le bureau interpréterait
   // leurs balises (lien, mise en forme, image distante qui révèle l'adresse IP).
   #[cfg(target_os = "linux")]
   let body = if notify_rust::get_capabilities().is_ok_and(|c| c.iter().any(|c| c == "body-markup")) {
@@ -142,7 +142,7 @@ fn send_notification_internal_other(
   match Notification::new()
     .summary(&title)
     .body(&body)
-    .icon("dionysos-glass")
+    .icon(&crate::util::helpers::exe_name())
     .timeout(Timeout::Milliseconds(5000))
     .action("default", "default")
     .show()

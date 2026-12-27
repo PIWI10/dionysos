@@ -53,14 +53,14 @@ window.Dorion = {
   proxyOpen()
 
   const platform = await window.__TAURI__.core.invoke('get_platform')
-  // Dionysos Glass : la réponse peut arriver avant l'élément <html> (vu sous Windows) ; l'exception
+  // Dionysos : la réponse peut arriver avant l'élément <html> (vu sous Windows) ; l'exception
   // arrêtait toute l'injection : Discord s'ouvrait sans Vencord, ni thème, ni réglages.
   waitForDom().then(() => document.documentElement.setAttribute('data-dorion-platform', platform))
 
   if (platform === 'linux') {
     focusGuard()
     sdpCodecRewrite()
-    // Dionysos Glass : sans H264 dans le moteur, le serveur vocal doit choisir VP8.
+    // Dionysos : sans H264 dans le moteur, le serveur vocal doit choisir VP8.
     voiceCodecsWithoutH264()
   }
 

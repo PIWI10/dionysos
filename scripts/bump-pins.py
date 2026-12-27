@@ -19,7 +19,7 @@ pins_file = root / "pins.env"
 
 
 def get(url: str) -> bytes:
-    headers = {"User-Agent": "dionysos-glass"}
+    headers = {"User-Agent": "dionysos"}
     if url.startswith("https://api.github.com/") and os.environ.get("GH_TOKEN"):
         headers["Authorization"] = f"Bearer {os.environ['GH_TOKEN']}"
     with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:

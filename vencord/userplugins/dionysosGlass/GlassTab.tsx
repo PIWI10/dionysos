@@ -1,4 +1,4 @@
-/* Page de réglages « Dionysos Glass ». Tout s'applique aussitôt et s'enregistre tout seul. */
+/* Page de réglages « Dionysos ». Tout s'applique aussitôt et s'enregistre tout seul. */
 import "./style.css";
 
 import { Button } from "@components/Button";
@@ -12,7 +12,7 @@ import { React, useEffect, useRef, useState } from "@webpack/common";
 import { refreshPopouts } from "./popouts";
 
 const FR = {
-    off: "Le thème Dionysos Glass est désactivé dans les réglages de Dorion (Fichiers CSS) : ces réglages n'auront aucun effet visible.",
+    off: "Le thème Dionysos est désactivé dans les réglages de Dorion (Fichiers CSS) : ces réglages n'auront aucun effet visible.",
     picture: "Image de fond",
     pictureHelp: "Elle reste nette au centre et devient du verre dépoli derrière les colonnes.",
     choose: "Choisir une image",
@@ -42,7 +42,7 @@ const FR = {
     version: "Version installée :",
     check: "Rechercher une mise à jour",
     checking: "Recherche…",
-    upToDate: "Dionysos Glass est à jour.",
+    upToDate: "Dionysos est à jour.",
     managed: "Cette installation est mise à jour par ton gestionnaire de paquets.",
     updateFailed: "Mise à jour impossible :",
     available: "Une nouvelle version est disponible. L'appli va se fermer, se mettre à jour et se relancer : termine ton appel d'abord.",
@@ -54,7 +54,7 @@ const FR = {
 };
 
 const EN: typeof FR = {
-    off: "The Dionysos Glass theme is turned off in Dorion's settings (CSS files): nothing here will be visible.",
+    off: "The Dionysos theme is turned off in Dorion's settings (CSS files): nothing here will be visible.",
     picture: "Background picture",
     pictureHelp: "It stays sharp in the middle and turns into frosted glass behind the columns.",
     choose: "Choose a picture",
@@ -84,7 +84,7 @@ const EN: typeof FR = {
     version: "Installed version:",
     check: "Check for updates",
     checking: "Checking…",
-    upToDate: "Dionysos Glass is up to date.",
+    upToDate: "Dionysos is up to date.",
     managed: "Your package manager updates this install.",
     updateFailed: "Update failed:",
     available: "A new version is available. The app will close, update and reopen: finish your call first.",
@@ -418,4 +418,4 @@ function GlassTab() {
     );
 }
 
-export default wrapTab(GlassTab, "Dionysos Glass");
+export default wrapTab(GlassTab, "Dionysos");

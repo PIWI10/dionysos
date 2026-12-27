@@ -28,7 +28,7 @@ find_cef_dir() {
   return 1
 }
 
-# Dionysos Glass: ship the pinned, recent CEF (pins.env), not the older one the bindings were built with
+# Dionysos: ship the pinned, recent CEF (pins.env), not the older one the bindings were built with
 if [ "$(uname -m)" = x86_64 ]; then
   CEF_SRC="$(python3 "$REPO_ROOT/scripts/fetch-cef-runtime.py")"
 else

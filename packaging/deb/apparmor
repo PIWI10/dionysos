@@ -1,8 +1,8 @@
 abi <abi/4.0>,
 include <tunables/global>
 
-# Dionysos Glass (paquet .deb) : espaces de noms utilisateur pour le bac à sable de Chromium (CEF).
-profile dionysos-glass-deb /usr/lib/dionysos-glass/dionysos-glass flags=(unconfined) {
+# Dionysos (paquet .deb) : espaces de noms utilisateur pour le bac à sable de Chromium (CEF).
+profile dionysos-deb /usr/lib/dionysos/dionysos flags=(unconfined) {
   userns,
-  include if exists <local/dionysos-glass-deb>
+  include if exists <local/dionysos-deb>
 }

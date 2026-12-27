@@ -1,4 +1,4 @@
-# Dionysos Glass : builds Linux, Windows et macOS, puis release sur un tag glass-*.
+# Dionysos : builds Linux, Windows et macOS, puis release sur un tag glass-*.
 # Le paquet Linux est installé et contrôlé sur un Ubuntu neuf AVANT d'être publié.
 # Lancé à la main (workflow_dispatch) : construit et contrôle seulement, artefacts téléchargeables.
 name: Glass release
@@ -84,17 +84,22 @@ jobs:
         if: runner.os == 'Linux'
         shell: bash
         env:
-          RUSTFLAGS: -Awarnings -C link-arg=-Wl,--disable-new-dtags -C link-arg=-Wl,-rpath,$ORIGIN -C link-arg=-Wl,-rpath,$ORIGIN/../lib/dionysos-glass
+          RUSTFLAGS: -Awarnings -C link-arg=-Wl,--disable-new-dtags -C link-arg=-Wl,-rpath,$ORIGIN -C link-arg=-Wl,-rpath,$ORIGIN/../lib/dionysos
         run: |
           pnpm tauri build -c src-tauri/tauri.linux.conf.json --no-bundle --target "$TARGET"
           bash scripts/bundle-cef.sh
-          pkg=dist/dionysos-glass
+          pkg=dist/dionysos
           mkdir -p "$pkg"
           cp -a src-tauri/.cef/. "$pkg/"
-          cp src-tauri/target/$TARGET/release/dionysos-glass "$pkg/"
-          cp src-tauri/icons/icon.png "$pkg/dionysos-glass.png"
+          cp src-tauri/target/$TARGET/release/dionysos "$pkg/"
+          cp src-tauri/icons/icon.png "$pkg/dionysos.png"
+          tar -C dist -czf "dionysos-$NAME.tar.gz" dionysos
+          bash packaging/deb/make-deb.sh "$pkg" dionysos-amd64.deb
+          # L'appli s'appelait « Dionysos Glass » : les versions jusqu'à la 2026.12.1 cherchent leur mise à jour
+          # sous ce nom, avec ce dossier et cet exécutable.
+          mv dist/dionysos dist/dionysos-glass
+          mv dist/dionysos-glass/dionysos dist/dionysos-glass/dionysos-glass
           tar -C dist -czf "dionysos-glass-$NAME.tar.gz" dionysos-glass
-          bash packaging/deb/make-deb.sh "$pkg" dionysos-glass-amd64.deb
 
       - name: (Windows) Compile and package
         if: runner.os == 'Windows'
@@ -103,7 +108,8 @@ jobs:
           RUSTFLAGS: -Awarnings
         run: |
           pnpm tauri build --bundles nsis --target "$TARGET"
-          cp src-tauri/target/$TARGET/release/bundle/nsis/*-setup.exe "dionysos-glass-$NAME-setup.exe"
+          cp src-tauri/target/$TARGET/release/bundle/nsis/*-setup.exe "dionysos-$NAME-setup.exe"
+          cp "dionysos-$NAME-setup.exe" "dionysos-glass-$NAME-setup.exe"   # pour les versions d'avant le changement de nom
 
       - name: (macOS) Compile and package
         if: runner.os == 'macOS'
@@ -112,14 +118,18 @@ jobs:
           RUSTFLAGS: -Awarnings
         run: |
           pnpm tauri build --bundles dmg --target "$TARGET"
-          cp src-tauri/target/$TARGET/release/bundle/dmg/*.dmg "dionysos-glass-$NAME.dmg"
+          cp src-tauri/target/$TARGET/release/bundle/dmg/*.dmg "dionysos-$NAME.dmg"
+          cp "dionysos-$NAME.dmg" "dionysos-glass-$NAME.dmg"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: dionysos-glass-${{ matrix.name }}
+          name: dionysos-${{ matrix.name }}
           path: |
+            dionysos-${{ matrix.name }}.tar.gz
+            dionysos-amd64.deb
+            dionysos-${{ matrix.name }}-setup.exe
+            dionysos-${{ matrix.name }}.dmg
             dionysos-glass-${{ matrix.name }}.tar.gz
-            dionysos-glass-amd64.deb
             dionysos-glass-${{ matrix.name }}-setup.exe
             dionysos-glass-${{ matrix.name }}.dmg
           if-no-files-found: error
@@ -134,14 +144,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [install.sh, deb]
+        # « former-name » : la 2026.12.1, « Dionysos Glass », doit passer toute seule à cette version.
+        kind: [install.sh, deb, former-name]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: dionysos-glass-linux-x86_64
+          name: dionysos-linux-x86_64
           path: built
       - name: Install
         env:
@@ -149,16 +160,21 @@ jobs:
         run: |
           if [ "$KIND" = deb ]; then
             sudo apt-get update -q
-            sudo apt-get install -y -q ./built/dionysos-glass-amd64.deb
+            sudo apt-get install -y -q ./built/dionysos-amd64.deb
+          elif [ "$KIND" = former-name ]; then
+            old=https://github.com/PIWI10/dionysos/releases/download/glass-2026.12.1
+            curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass-2026.12.1/install.sh > old-install.sh
+            DIONYSOS_RELEASE_URL="$old" bash old-install.sh
           else
-            (cd built && sha256sum dionysos-glass-* > SHA256SUMS)
+            (cd built && sha256sum dionysos-* > SHA256SUMS)
             DIONYSOS_RELEASE_URL="file://$PWD/built" bash install.sh
           fi
       - uses: ./.github/actions/smoke-linux
         with:
-          command: ${{ matrix.kind == 'deb' && 'dionysos-glass' || '~/.local/bin/dionysos-glass' }}
+          command: ${{ matrix.kind == 'deb' && 'dionysos' || matrix.kind == 'former-name' && '~/.local/bin/dionysos-glass' || '~/.local/bin/dionysos' }}
           name: package-${{ matrix.kind }}
-          package: ${{ matrix.kind == 'install.sh' && 'built/dionysos-glass-linux-x86_64.tar.gz' || '' }}
+          package: ${{ matrix.kind == 'install.sh' && 'built/dionysos-linux-x86_64.tar.gz' || matrix.kind == 'former-name' && 'built/dionysos-glass-linux-x86_64.tar.gz' || '' }}
+          folder: ${{ matrix.kind == 'former-name' && 'dionysos-glass' || 'dionysos' }}
 
   test-windows:
     timeout-minutes: 25
@@ -176,11 +192,11 @@ jobs:
           package-manager-cache: false
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
-          name: dionysos-glass-windows-x64
+          name: dionysos-windows-x64
           path: built
       - name: Install, start, update, restart
         shell: pwsh
-        run: ./.github/smoke/update-windows.ps1 built/dionysos-glass-windows-x64-setup.exe
+        run: ./.github/smoke/update-windows.ps1 built/dionysos-windows-x64-setup.exe built/dionysos-glass-windows-x64-setup.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
@@ -207,13 +223,13 @@ jobs:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
           path: artifacts
-          pattern: dionysos-glass-*
+          pattern: dionysos-*
           merge-multiple: true
 
       - name: Checksums
         run: |
           cd artifacts
-          sha256sum dionysos-glass-* > SHA256SUMS
+          sha256sum dionysos-* > SHA256SUMS
           cat SHA256SUMS
 
       - name: Publish the release
@@ -222,6 +238,6 @@ jobs:
         run: |
           tag="${GITHUB_REF_NAME}"
           gh release create "$tag" artifacts/* \
-            --title "Dionysos Glass ${tag#glass-}" \
+            --title "Dionysos ${tag#glass-}" \
             --notes-file .github/release-notes.md \
             --verify-tag

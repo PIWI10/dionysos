@@ -1,6 +1,6 @@
-//! Dionysos Glass : télécommande des appels, pour les raccourcis clavier du bureau et les widgets de barre.
+//! Dionysos : télécommande des appels, pour les raccourcis clavier du bureau et les widgets de barre.
 //!
-//! `dionysos-glass --call toggle-mute` parle à l'appli déjà ouverte par une prise locale, réservée à
+//! `dionysos --call toggle-mute` parle à l'appli déjà ouverte par une prise locale, réservée à
 //! l'utilisateur ; `--call status` affiche l'état de l'appel, `--call follow` une ligne à chaque changement.
 //! La page (plugin DionysosGlass) exécute l'action et envoie l'état.
 
@@ -37,7 +37,7 @@ pub fn send(action: &str) -> Result<(), String> {
   if !ACTIONS.contains(&action) && !["status", "follow"].contains(&action) {
     return Err(format!("Unknown action \"{action}\". Use one of: {}, status, follow", ACTIONS.join(", ")));
   }
-  let mut stream = UnixStream::connect(socket_path()).map_err(|_| "Dionysos Glass is not running".to_string())?;
+  let mut stream = UnixStream::connect(socket_path()).map_err(|_| "Dionysos is not running".to_string())?;
   writeln!(stream, "{action}").map_err(|e| e.to_string())?;
   for line in BufReader::new(stream).lines() {
     let line = line.map_err(|e| e.to_string())?;

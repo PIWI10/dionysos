@@ -126,3 +126,13 @@ pub fn is_windows_7() -> bool {
 
   osvi.dwMajorVersion == 6 && osvi.dwMinorVersion == 1
 }
+
+/// Nom de l'exécutable : « dionysos », ou « dionysos-glass » pour une installation d'avant le changement de nom.
+/// Le lanceur, son icône et la classe de fenêtre portent le même.
+#[cfg(target_os = "linux")]
+pub fn exe_name() -> String {
+  std::env::current_exe()
+    .ok()
+    .and_then(|e| Some(e.file_stem()?.to_str()?.to_string()))
+    .unwrap_or_else(|| "dionysos".into())
+}

@@ -10,12 +10,12 @@
     "linux": {
       "deb": {
         "files": {
-          "usr/lib/dionysos-glass": ".cef"
+          "usr/lib/dionysos": ".cef"
         }
       },
       "rpm": {
         "files": {
-          "/usr/lib/dionysos-glass": ".cef"
+          "/usr/lib/dionysos": ".cef"
         },
         "compression": {
           "type": "zstd",

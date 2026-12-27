@@ -1,4 +1,4 @@
-//! Mises à jour de Dionysos Glass : ce sont NOS versions (étiquettes `glass-…`), jamais celles de
+//! Mises à jour de Dionysos : ce sont NOS versions (étiquettes `glass-…`), jamais celles de
 //! Dorion, qui remplaceraient ce fork.
 //!
 //! - `update_check` compare la version de l'appli à la dernière publiée sur GitHub. Rien n'est
@@ -25,17 +25,17 @@ use crate::{
   util::{http::update_client, paths::get_config_dir},
 };
 
-const FEED: &str = "https://api.github.com/repos/PIWI10/dionysos-glass/releases/latest";
-const FEED_ALL: &str = "https://api.github.com/repos/PIWI10/dionysos-glass/releases?per_page=30";
-const PAGE: &str = "https://github.com/PIWI10/dionysos-glass/releases/latest";
+const FEED: &str = "https://api.github.com/repos/PIWI10/dionysos/releases/latest";
+const FEED_ALL: &str = "https://api.github.com/repos/PIWI10/dionysos/releases?per_page=30";
+const PAGE: &str = "https://github.com/PIWI10/dionysos/releases/latest";
 const VERSION: &str = include_str!("../../VERSION");
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
-const ASSET: &str = "dionysos-glass-linux-x86_64.tar.gz";
+const ASSET: &str = "dionysos-linux-x86_64.tar.gz";
 #[cfg(all(target_os = "windows", target_arch = "x86_64"))]
-const ASSET: &str = "dionysos-glass-windows-x64-setup.exe";
+const ASSET: &str = "dionysos-windows-x64-setup.exe";
 #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
-const ASSET: &str = "dionysos-glass-macos-arm64.dmg";
+const ASSET: &str = "dionysos-macos-arm64.dmg";
 #[cfg(not(any(
   all(target_os = "linux", target_arch = "x86_64"),
   all(target_os = "windows", target_arch = "x86_64"),
@@ -43,10 +43,21 @@ const ASSET: &str = "dionysos-glass-macos-arm64.dmg";
 )))]
 const ASSET: &str = "";
 
+/// L'appli s'appelait « Dionysos Glass » jusqu'à la 2026.12.1 : ses paquets portent ce nom, et une installation
+/// de cette époque garde son dossier et son exécutable (lanceur, raccourcis, profil AppArmor y pointent).
+fn old_name(asset: &str) -> String {
+  asset.replacen("dionysos-", "dionysos-glass-", 1)
+}
+
+/// Première version qui sait se mettre à jour depuis le dossier `dionysos`.
+#[cfg(target_os = "linux")]
+const RENAMED: (u32, u32, u32, u32) = (2026, 12, 2, 1);
+
 type Res<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 struct Release {
   tag: String,
+  asset: String,
   asset_url: String,
   sums_url: String,
 }
@@ -84,7 +95,7 @@ fn client() -> reqwest::Client {
 async fn feed(url: &str) -> Res<serde_json::Value> {
   let text = client()
     .get(url)
-    .header("User-Agent", "dionysos-glass")
+    .header("User-Agent", "dionysos")
     .send()
     .await?
     .error_for_status()?
@@ -98,7 +109,8 @@ fn release_from(json: &serde_json::Value) -> Option<Release> {
   let url = |name: &str| {
     json["assets"].as_array()?.iter().find(|a| a["name"] == name)?["browser_download_url"].as_str().map(String::from)
   };
-  Some(Release { tag: json["tag_name"].as_str()?.to_string(), asset_url: url(ASSET)?, sums_url: url("SHA256SUMS")? })
+  let (asset, asset_url) = [ASSET.to_string(), old_name(ASSET)].into_iter().find_map(|a| Some((a.clone(), url(&a)?)))?;
+  Some(Release { tag: json["tag_name"].as_str()?.to_string(), asset, asset_url, sums_url: url("SHA256SUMS")? })
 }
 
 async fn latest() -> Res<Option<Release>> {
@@ -117,9 +129,20 @@ fn previous_in(releases: &serde_json::Value, current: &str) -> Option<Release> {
     .max_by_key(|r| parse_version(&r.tag))
 }
 
+/// Une version d'avant le changement de nom ne se reconnaîtrait pas dans le dossier `dionysos`.
+#[cfg(target_os = "linux")]
+fn fits_here(tag: &str) -> bool {
+  own_dir().is_some_and(|d| d.ends_with("dionysos-glass")) || parse_version(tag) >= Some(RENAMED)
+}
+
+#[cfg(not(target_os = "linux"))]
+fn fits_here(_tag: &str) -> bool {
+  true
+}
+
 async fn previous() -> Res<Option<Release>> {
   let url = std::env::var("DIONYSOS_UPDATE_FEED_ALL").unwrap_or_else(|_| FEED_ALL.into());
-  Ok(previous_in(&feed(&url).await?, VERSION))
+  Ok(previous_in(&feed(&url).await?, VERSION).filter(|r| fits_here(&r.tag)))
 }
 
 /// Version quittée par un retour en arrière : l'alerte automatique ne la repropose pas.
@@ -147,7 +170,7 @@ fn is_skipped(tag: &str) -> bool {
 fn own_dir() -> Option<PathBuf> {
   let dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
   let home = dirs::home_dir()?;
-  let ours = dir.starts_with(&home) && dir.file_name()? == "dionysos-glass" && dir.join("libcef.so").exists();
+  let ours = dir.starts_with(&home) && ["dionysos", "dionysos-glass"].iter().any(|n| dir.ends_with(n)) && dir.join("libcef.so").exists();
   // `cargo build` : on ne remplace pas un dossier de compilation.
   (ours && !dir.components().any(|c| c.as_os_str() == "target")).then_some(dir)
 }
@@ -155,8 +178,8 @@ fn own_dir() -> Option<PathBuf> {
 /// Installée par le .deb (aucun dépôt apt ne la mettra à jour).
 #[cfg(target_os = "linux")]
 fn from_deb() -> bool {
-  Path::new("/var/lib/dpkg/info/dionysos-glass.list").exists()
-    && std::env::current_exe().is_ok_and(|e| e.starts_with("/usr/lib/dionysos-glass"))
+  Path::new("/var/lib/dpkg/info/dionysos.list").exists()
+    && std::env::current_exe().is_ok_and(|e| e.starts_with("/usr/lib/dionysos"))
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -180,8 +203,8 @@ fn clear_old_setups() {
   let Ok(entries) = std::fs::read_dir(std::env::temp_dir()) else { return };
   for entry in entries.flatten() {
     let name = entry.file_name().to_string_lossy().into_owned();
-    let ours = name.strip_prefix("dionysos-glass-").is_some_and(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()));
-    if ours && entry.path().join(ASSET).is_file() {
+    let ours = name.strip_prefix("dionysos-").map(|s| s.strip_prefix("glass-").unwrap_or(s)).is_some_and(|s| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit()));
+    if ours && [ASSET.to_string(), old_name(ASSET)].iter().any(|a| entry.path().join(a).is_file()) {
       let _ = std::fs::remove_dir_all(entry.path());
     }
   }
@@ -215,7 +238,7 @@ pub async fn update_check() -> Vec<String> {
       vec!["dorion".into()]
     }
     Ok(None) => {
-      log!("Dionysos Glass {} est à jour", VERSION.trim());
+      log!("Dionysos {} est à jour", VERSION.trim());
       vec![]
     }
     Err(e) => {
@@ -231,18 +254,18 @@ pub fn glass_version() -> &'static str {
 }
 
 async fn download(url: &str) -> Res<Vec<u8>> {
-  let response = client().get(url).header("User-Agent", "dionysos-glass").send().await?.error_for_status()?;
+  let response = client().get(url).header("User-Agent", "dionysos").send().await?.error_for_status()?;
   Ok(response.bytes().await?.to_vec())
 }
 
 /// Paquet de ce système, téléchargé et vérifié.
 async fn verified_package(release: &Release) -> Res<Vec<u8>> {
   let sums = String::from_utf8(download(&release.sums_url).await?)?;
-  let expected = expected_sum(&sums, ASSET).ok_or("no checksum for this package")?.to_lowercase();
+  let expected = expected_sum(&sums, &release.asset).ok_or("no checksum for this package")?.to_lowercase();
   let bytes = download(&release.asset_url).await?;
   let actual: String = Sha256::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect();
   if actual != expected {
-    return Err(format!("wrong SHA-256 for {ASSET}: nothing installed").into());
+    return Err(format!("wrong SHA-256 for {}: nothing installed", release.asset).into());
   }
   Ok(bytes)
 }
@@ -250,7 +273,7 @@ async fn verified_package(release: &Release) -> Res<Vec<u8>> {
 /// Remplace `dir` par le contenu du paquet ; l'ancien dossier reste en `.old` jusqu'au prochain
 /// démarrage réussi. En cas d'échec, l'appli en place est remise.
 #[cfg(target_os = "linux")]
-fn swap_dir(dir: &Path, package: &[u8]) -> Res<()> {
+fn swap_dir(dir: &Path, exe: &str, package: &[u8]) -> Res<()> {
   use std::fs;
   let (work, old) = (dir.with_extension("update"), dir.with_extension("old"));
   let _ = fs::remove_dir_all(&work);
@@ -259,9 +282,15 @@ fn swap_dir(dir: &Path, package: &[u8]) -> Res<()> {
     let archive = work.join("package.tar.gz");
     fs::write(&archive, package)?;
     let status = std::process::Command::new("tar").arg("-xzf").arg(&archive).arg("-C").arg(&work).status()?;
-    let new = work.join("dionysos-glass");
-    if !status.success() || !new.join("dionysos-glass").is_file() || !new.join("libcef.so").is_file() {
+    let name = ["dionysos", "dionysos-glass"].into_iter().find(|n| work.join(n).join(n).is_file());
+    let (true, Some(name)) = (status.success(), name) else { return Err("incomplete package".into()) };
+    let new = work.join(name);
+    if !new.join("libcef.so").is_file() {
       return Err("incomplete package".into());
+    }
+    // L'exécutable garde le nom qu'il a ici : le lanceur, les raccourcis et le profil AppArmor y pointent.
+    if name != exe {
+      fs::rename(new.join(name), new.join(exe))?;
     }
     let _ = fs::remove_dir_all(&old);
     fs::rename(dir, &old)?;
@@ -307,14 +336,15 @@ pub fn wait_for_previous_instance(identifier: &str) {
 fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
   use std::os::unix::process::CommandExt;
   let dir = own_dir().ok_or("this install is managed by a package manager")?;
-  swap_dir(&dir, &package)?;
+  let exe = std::env::current_exe()?.file_name().and_then(|n| n.to_str()).ok_or("no name")?.to_string();
+  swap_dir(&dir, &exe, &package)?;
   // Sinon la nouvelle instance hérite des connexions et ports de celle-ci (démarrage bloqué ~25 s).
   crate::util::helpers::mark_fds_cloexec();
   // Relance par le chemin (l'exécutable en cours est désormais dans `.old`), une fois l'instance
   // actuelle fermée : une seule instance peut tourner.
   std::process::Command::new("sh")
     .args(["-c", "sleep 2; exec \"$0\""])
-    .arg(dir.join("dionysos-glass"))
+    .arg(dir.join(exe))
     .env_remove("DORION_CEF_ARG_REEXEC")
     .process_group(0)
     .spawn()?;
@@ -326,7 +356,7 @@ fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> 
 fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
   // Dossier neuf : un installeur lancé depuis %TEMP% chargerait une DLL qu'un autre programme y a posée.
   let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_nanos();
-  let dir = std::env::temp_dir().join(format!("dionysos-glass-{stamp}"));
+  let dir = std::env::temp_dir().join(format!("dionysos-{stamp}"));
   std::fs::create_dir(&dir)?;
   let setup: PathBuf = dir.join(ASSET);
   std::fs::write(&setup, package)?;
@@ -343,7 +373,7 @@ fn own_bundle() -> Option<PathBuf> {
   let exe = std::env::current_exe().ok()?;
   let bundle = exe.ancestors().find(|p| p.extension().is_some_and(|e| e == "app"))?.to_path_buf();
   let movable = !bundle.starts_with("/Volumes") && !bundle.to_string_lossy().contains("/AppTranslocation/");
-  let probe = bundle.parent()?.join(format!(".dionysos-glass-{}", std::process::id()));
+  let probe = bundle.parent()?.join(format!(".dionysos-{}", std::process::id()));
   let writable = std::fs::create_dir(&probe).and_then(|()| std::fs::remove_dir(&probe)).is_ok();
   (movable && writable).then_some(bundle)
 }
@@ -362,10 +392,10 @@ fn run(program: &str, args: &[&std::ffi::OsStr]) -> Res<()> {
 #[cfg(target_os = "macos")]
 fn install(app: &tauri::AppHandle<crate::Runtime>, package: Vec<u8>) -> Res<()> {
   use std::{fs, os::unix::process::CommandExt};
-  let bundle = own_bundle().ok_or("move Dionysos Glass to the Applications folder first")?;
+  let bundle = own_bundle().ok_or("move Dionysos to the Applications folder first")?;
   let parent = bundle.parent().ok_or("no folder")?;
   // À côté de l'appli : un renommage n'est instantané que sur le même disque.
-  let work = parent.join(format!(".dionysos-glass-update-{}", std::process::id()));
+  let work = parent.join(format!(".dionysos-update-{}", std::process::id()));
   fs::create_dir(&work)?;
   let (image, mount, new, old) = (work.join(ASSET), work.join("mnt"), work.join("new.app"), work.join("old.app"));
   let result = (|| -> Res<()> {
@@ -514,6 +544,39 @@ mod tests {
     assert!(parse_version(VERSION).is_some());
   }
 
+  #[cfg(target_os = "linux")]
+  #[test]
+  fn an_install_from_before_the_new_name_keeps_its_paths() {
+    let base = std::env::temp_dir().join(format!("dg-rename-{}", std::process::id()));
+    let (dir, built) = (base.join("dionysos-glass"), base.join("built/dionysos"));
+    for d in [&dir, &built] {
+      std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(dir.join("dionysos-glass"), "old").unwrap();
+    std::fs::write(built.join("dionysos"), "new").unwrap();
+    std::fs::write(built.join("libcef.so"), "").unwrap();
+    let package = base.join("p.tar.gz");
+    let tar = std::process::Command::new("tar").arg("-czf").arg(&package).arg("-C").arg(base.join("built")).arg("dionysos").status();
+    assert!(tar.unwrap().success());
+    swap_dir(&dir, "dionysos-glass", &std::fs::read(&package).unwrap()).unwrap();
+    assert_eq!(std::fs::read_to_string(dir.join("dionysos-glass")).unwrap(), "new");
+    assert_eq!(std::fs::read_to_string(dir.with_extension("old").join("dionysos-glass")).unwrap(), "old");
+    std::fs::remove_dir_all(base).unwrap();
+  }
+
+  #[test]
+  fn packages_are_found_under_both_names() {
+    let release = |asset: &str| {
+      let a = |n: &str| serde_json::json!({"name": n, "browser_download_url": format!("https://x/{n}")});
+      serde_json::json!({"tag_name": "glass-2026.12.1", "assets": [a(asset), a("SHA256SUMS")]})
+    };
+    if !ASSET.is_empty() {
+      assert_eq!(release_from(&release(ASSET)).unwrap().asset, ASSET);
+      assert_eq!(release_from(&release(&old_name(ASSET))).unwrap().asset, old_name(ASSET));
+    }
+    assert!(release_from(&release("something-else")).is_none());
+  }
+
   #[test]
   fn the_previous_version_is_the_newest_older_one() {
     let release = |tag: &str, draft: bool| {
@@ -547,7 +610,7 @@ mod tests {
     let dir = base.join("dionysos-glass");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("dionysos-glass"), "old").unwrap();
-    assert!(swap_dir(&dir, b"not an archive").is_err());
+    assert!(swap_dir(&dir, "dionysos-glass", b"not an archive").is_err());
     assert_eq!(std::fs::read_to_string(dir.join("dionysos-glass")).unwrap(), "old");
     assert!(!dir.with_extension("update").exists());
     std::fs::remove_dir_all(base).unwrap();

@@ -1,4 +1,4 @@
-//! Dionysos Glass (Linux) : le son du PC dans un partage d'écran, sans la voix des autres.
+//! Dionysos (Linux) : le son du PC dans un partage d'écran, sans la voix des autres.
 //!
 //! Chromium sait capturer la sortie son entière, mais ignore `restrictOwnAudio` sous Linux (mesuré) :
 //! ceux qui regardent s'entendraient en écho. On crée donc, le temps du partage, un mélangeur PipeWire
@@ -21,11 +21,11 @@ use serde_json::Value;
 
 use crate::log;
 
-const SINK: &str = "dionysos-glass-mix";
+const SINK: &str = "dionysos-mix";
 /// Nom de l'entrée vue par la page (`injection/shared/display_media.ts` la cherche).
-const SOURCE_LABEL: &str = "Dionysos Glass (PC sound)";
+const SOURCE_LABEL: &str = "Dionysos (PC sound)";
 
-const SOURCE: &str = "dionysos-glass-share";
+const SOURCE: &str = "dionysos-share";
 const ROUND: Duration = Duration::from_millis(700);
 /// Tours sans personne à l'écoute avant d'arrêter le mélangeur (page rechargée, plantée…), soit 10 s.
 const IDLE_ROUNDS: u32 = 15;
@@ -55,7 +55,7 @@ fn number(props: &Value, key: &str) -> Option<u64> {
 /// Un flux son de cette appli : reconnu par ses processus, son nom étant « Chromium » comme d'autres.
 fn is_ours(props: &Value, ours: &HashSet<u64>) -> bool {
   number(props, "application.process.id").is_some_and(|pid| ours.contains(&pid))
-    || text(props, "application.process.binary") == "dionysos-glass"
+    || ["dionysos", "dionysos-glass"].contains(&text(props, "application.process.binary"))
 }
 
 /// Liaisons à poser : (port de sortie d'une appli, port d'entrée du mélangeur).
@@ -68,7 +68,7 @@ fn missing_links(dump: &[Value], ours: &HashSet<u64>) -> Vec<(u64, u64)> {
   let apps: HashSet<u64> = nodes()
     .filter(|(_, p)| text(p, "media.class") == "Stream/Output/Audio" && !is_ours(p, ours))
     // La sortie du mélangeur lui-même, s'il était pris pour une appli, ferait une boucle.
-    .filter(|(_, p)| !text(p, "node.name").starts_with("dionysos-glass"))
+    .filter(|(_, p)| !text(p, "node.name").starts_with("dionysos"))
     .map(|(id, _)| id)
     .collect();
   let ports = |wanted: &dyn Fn(u64) -> bool, direction: &str| -> Vec<(u64, u64, String)> {
@@ -172,7 +172,7 @@ fn start() -> Result<(u32, &'static str), String> {
     .args(["--channels", "2", "--channel-map", "[ FL FR ]"])
     .arg("--capture-props")
     .arg(format!(
-      "{{ media.class = Audio/Sink node.name = {SINK} node.description = \"Dionysos Glass (screen share)\" node.virtual = true priority.session = 1 priority.driver = 1 }}"
+      "{{ media.class = Audio/Sink node.name = {SINK} node.description = \"Dionysos (screen share)\" node.virtual = true priority.session = 1 priority.driver = 1 }}"
     ))
     .arg("--playback-props")
     .arg(format!(

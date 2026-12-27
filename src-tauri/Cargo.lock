@@ -1314,7 +1314,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "dionysos-glass"
+name = "dionysos"
 version = "7.1.0"
 dependencies = [
  "base64 0.22.1",

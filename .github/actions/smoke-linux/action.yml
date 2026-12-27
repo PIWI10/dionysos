@@ -1,5 +1,5 @@
 name: 'Linux smoke test'
-description: 'Runs an installed Dionysos Glass on a virtual screen and checks it from inside'
+description: 'Runs an installed Dionysos on a virtual screen and checks it from inside'
 
 inputs:
   command:
@@ -11,6 +11,10 @@ inputs:
   package:
     description: 'Package to serve as a newer version, to try the self-update (installs made by install.sh)'
     default: ''
+
+  folder:
+    description: 'Name of the installed folder and program (an install from before the new name keeps its own)'
+    default: dionysos
 
 runs:
   using: composite
@@ -79,9 +83,10 @@ runs:
         DIONYSOS_UPDATE_FEED: http://127.0.0.1:8099/latest
         APP: ${{ inputs.command }}
         PACKAGE: ${{ inputs.package }}
+        NAME: ${{ inputs.folder }}
       run: |
-        pkill -x dionysos-glass || true
-        for _ in $(seq 20); do pgrep -x dionysos-glass > /dev/null || break; sleep 1; done
+        pkill -x "$NAME" || true
+        for _ in $(seq 20); do pgrep -x "$NAME" > /dev/null || break; sleep 1; done
         config=~/.config/dionysos-glass/config.json
         jq '.autoupdate = true' "$config" > config.new && cp config.new "$config"
         touch before-update
@@ -91,10 +96,10 @@ runs:
         dbus-run-session -- bash -c "$APP; sleep 200" > update.log 2>&1 &
         wait $feed
         sleep 3
-        test -n "$(find ~/.local/opt/dionysos-glass -maxdepth 0 -cnewer before-update)"
-        test ! -e ~/.local/opt/dionysos-glass.old
-        pgrep -x dionysos-glass > /dev/null
-        pkill -x dionysos-glass || true
+        test -n "$(find ~/.local/opt/"$NAME" -maxdepth 0 -cnewer before-update)"
+        test ! -e ~/.local/opt/"$NAME".old
+        pgrep -x "$NAME" > /dev/null
+        pkill -x "$NAME" || true
 
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       if: always()

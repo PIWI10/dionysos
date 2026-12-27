@@ -86,7 +86,7 @@ pub fn theme_from_link(link: String, filename: Option<String>) -> String {
     filename.push_str(".css");
   }
 
-  // Dionysos Glass : ce fichier est régénéré par l'appli, un thème téléchargé ne le remplace pas.
+  // Dionysos : ce fichier est régénéré par l'appli, un thème téléchargé ne le remplace pas.
   if filename.eq_ignore_ascii_case(crate::glass::THEME_FILE) {
     return String::new();
   }

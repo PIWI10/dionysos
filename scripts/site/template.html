@@ -9,13 +9,13 @@
 <meta property="og:title" content="{{title}}">
 <meta property="og:description" content="{{description}}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://piwi10.github.io/dionysos-glass/{{path}}">
-<meta property="og:image" content="https://piwi10.github.io/dionysos-glass/site/partage.jpg">
+<meta property="og:url" content="https://piwi10.github.io/dionysos/{{path}}">
+<meta property="og:image" content="https://piwi10.github.io/dionysos/site/partage.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1540">
-<link rel="canonical" href="https://piwi10.github.io/dionysos-glass/{{path}}">
-<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos-glass/">
-<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos-glass/fr/">
+<link rel="canonical" href="https://piwi10.github.io/dionysos/{{path}}">
+<link rel="alternate" hreflang="en" href="https://piwi10.github.io/dionysos/">
+<link rel="alternate" hreflang="fr" href="https://piwi10.github.io/dionysos/fr/">
 <link rel="icon" href="{{root}}site/logo.svg" type="image/svg+xml">
 <link rel="preload" href="{{root}}site/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{root}}site/nuit.webp" as="image">
@@ -27,7 +27,7 @@
 <div class="wall" aria-hidden="true"></div>
 
 <header class="rail">
-  <a class="brand" href="#top"><img src="{{root}}site/logo.svg" width="44" height="44" alt=""><span>Dionysos <br>Glass</span></a>
+  <a class="brand" href="#top"><img src="{{root}}site/logo.svg" width="44" height="44" alt=""><span>Dionysos</span></a>
   <nav aria-label="{{nav_label}}">
     <a href="#film">{{nav_film}}</a>
     <a href="#look">{{nav_look}}</a>
@@ -39,7 +39,7 @@
   </nav>
   <div class="rail-foot">
     <a href="https://discord.gg/EgvSsVufhC">{{discord}}</a>
-    <a href="https://github.com/PIWI10/dionysos-glass">{{github}}</a>
+    <a href="https://github.com/PIWI10/dionysos">{{github}}</a>
     <a href="{{other_href}}" hreflang="{{other_lang}}" lang="{{other_lang}}">{{other_name}}</a>
   </div>
 </header>
@@ -50,18 +50,18 @@
     <p class="lead">{{lead}}</p>
     <div class="install" id="install">
       <div class="systems" role="tablist" aria-label="{{systems}}">
-        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="{{note_linux}}">Linux</button>
-        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-glass-bin" data-note="{{note_arch}}">Arch, Omarchy</button>
-        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb &amp;&amp; sudo apt install ./dionysos-glass-amd64.deb" data-note="{{note_deb}}">Ubuntu, Debian, Mint</button>
-        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex" data-note="{{note_windows}}">Windows</button>
-        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash" data-note="{{note_mac}}">macOS</button>
+        <button role="tab" id="t-linux" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash" data-note="{{note_linux}}">Linux</button>
+        <button role="tab" id="t-arch" aria-controls="cmd" data-cmd="yay -S dionysos-bin" data-note="{{note_arch}}">Arch, Omarchy</button>
+        <button role="tab" id="t-deb" aria-controls="cmd" data-cmd="curl -fLO https://github.com/PIWI10/dionysos/releases/latest/download/dionysos-amd64.deb &amp;&amp; sudo apt install ./dionysos-amd64.deb" data-note="{{note_deb}}">Ubuntu, Debian, Mint</button>
+        <button role="tab" id="t-windows" aria-controls="cmd" data-cmd="irm https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.ps1 | iex" data-note="{{note_windows}}">Windows</button>
+        <button role="tab" id="t-mac" aria-controls="cmd" data-cmd="curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash" data-note="{{note_mac}}">macOS</button>
       </div>
       <div class="command" id="cmd" role="tabpanel" aria-labelledby="t-linux">
-        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash</code>
+        <code>curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash</code>
         <button class="copy" type="button">{{copy}}</button>
       </div>
       <p class="note" aria-live="polite">{{note_linux}}</p>
-      <p class="note"><a href="https://github.com/PIWI10/dionysos-glass/releases/latest">{{download}}</a></p>
+      <p class="note"><a href="https://github.com/PIWI10/dionysos/releases/latest">{{download}}</a></p>
     </div>
   </section>
 

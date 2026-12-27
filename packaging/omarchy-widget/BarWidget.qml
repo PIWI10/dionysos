@@ -5,11 +5,11 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Appel Discord en cours, lu en direct sur la prise de Dionysos Glass (src-tauri/src/remote.rs).
+// Appel Discord en cours, lu en direct sur la prise de Dionysos (src-tauri/src/remote.rs).
 // Clic : la carte de l'appel. Clic droit : couper ou rouvrir le micro. Clic du milieu : couper le son.
 BarWidget {
   id: root
-  moduleName: "piwi.dionysos-glass"
+  moduleName: "piwi.dionysos"
   implicitWidth: button.implicitWidth
   implicitHeight: button.implicitHeight
   // Appli fermée : rien dans la barre.
@@ -44,11 +44,11 @@ BarWidget {
       deaf = call.deaf === true
       camera = call.camera === true
     } catch (e) {
-      console.warn("dionysos-glass:", e)
+      console.warn("dionysos:", e)
     }
   }
 
-  function act(action) { Quickshell.execDetached(["dionysos-glass", "--call", action]) }
+  function act(action) { Quickshell.execDetached(["dionysos", "--call", action]) }
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 

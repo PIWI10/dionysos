@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fabrique le .deb (Debian, Ubuntu, Mint) à partir du dossier `dionysos-glass/` du paquet Linux.
+# Fabrique le .deb (Debian, Ubuntu, Mint) à partir du dossier `dionysos/` du paquet Linux.
 #   packaging/deb/make-deb.sh <dossier> <fichier.deb>
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -9,21 +9,26 @@ root=$(mktemp -d)
 trap 'rm -rf "$root"' EXIT
 chmod 755 "$root"
 
-install -d "$root/usr/lib" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/doc/dionysos-glass" \
-  "$root/usr/share/dionysos-glass" "$root/usr/share/icons/hicolor/512x512/apps" "$root/DEBIAN"
-cp -a "$app" "$root/usr/lib/dionysos-glass"
-rm -f "$root/usr/lib/dionysos-glass/dionysos-glass.png"
-ln -s ../lib/dionysos-glass/dionysos-glass "$root/usr/bin/dionysos-glass"
-install -m644 "$app/dionysos-glass.png" "$root/usr/share/icons/hicolor/512x512/apps/dionysos-glass.png"
-install -m644 "$here/../dionysos-glass.desktop" "$root/usr/share/applications/dionysos-glass.desktop"
-install -m644 "$here/apparmor" "$root/usr/share/dionysos-glass/apparmor"
-install -m644 "$here/../../LICENSE" "$root/usr/share/doc/dionysos-glass/copyright"
+install -d "$root/usr/lib" "$root/usr/bin" "$root/usr/share/applications" "$root/usr/share/doc/dionysos" \
+  "$root/usr/share/dionysos" "$root/usr/share/icons/hicolor/512x512/apps" "$root/DEBIAN"
+cp -a "$app" "$root/usr/lib/dionysos"
+rm -f "$root/usr/lib/dionysos/dionysos.png"
+ln -s ../lib/dionysos/dionysos "$root/usr/bin/dionysos"
+# Ancien nom de la commande : les raccourcis clavier déjà réglés continuent de marcher.
+ln -s dionysos "$root/usr/bin/dionysos-glass"
+install -m644 "$app/dionysos.png" "$root/usr/share/icons/hicolor/512x512/apps/dionysos.png"
+install -m644 "$here/../dionysos.desktop" "$root/usr/share/applications/dionysos.desktop"
+install -m644 "$here/apparmor" "$root/usr/share/dionysos/apparmor"
+install -m644 "$here/../../LICENSE" "$root/usr/share/doc/dionysos/copyright"
 install -m755 "$here/postinst" "$here/prerm" "$root/DEBIAN/"
 # Bac à sable de Chromium : par les espaces de noms (profil AppArmor), pas par un binaire setuid.
-chmod 755 "$root/usr/lib/dionysos-glass/dionysos-glass"
+chmod 755 "$root/usr/lib/dionysos/dionysos"
 
 cat > "$root/DEBIAN/control" <<CONTROL
-Package: dionysos-glass
+Package: dionysos
+Provides: dionysos-glass
+Replaces: dionysos-glass
+Conflicts: dionysos-glass
 Version: ${version/-r/-}
 Architecture: amd64
 Maintainer: PIWI10 <150927871+PIWI10@users.noreply.github.com>
@@ -32,7 +37,7 @@ Depends: libgtk-3-0t64 | libgtk-3-0, libayatana-appindicator3-1, libnss3, libgbm
 Recommends: pipewire-bin
 Section: net
 Priority: optional
-Homepage: https://github.com/PIWI10/dionysos-glass
+Homepage: https://github.com/PIWI10/dionysos
 Description: Discord in a Rust window, with Vencord built in
  Unofficial Discord client, fork of Dorion (Tauri + CEF), with a pinned
  Vencord, a frosted glass theme and Chromium's sandbox on.

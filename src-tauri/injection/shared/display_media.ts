@@ -53,7 +53,7 @@ export function configureDisplayMedia() {
 }
 
 /**
- * Dionysos Glass, Linux : le son du PC vient d'une entrée PipeWire qui mélange toutes les applis sauf
+ * Dionysos, Linux : le son du PC vient d'une entrée PipeWire qui mélange toutes les applis sauf
  * Discord (src/share_audio.rs). Celui que Chromium propose contient aussi les voix de l'appel : ceux qui
  * regardent s'entendraient en écho.
  */
@@ -67,7 +67,7 @@ function linuxDisplayMedia() {
   // Sur un PC sans micro, le « micro par défaut » serait le son du PC : caché aussi.
   devices.enumerateDevices = async () => {
     const all = await allDevices()
-    const others = all.filter((d) => !d.label.includes('Dionysos Glass ('))
+    const others = all.filter((d) => !d.label.includes('Dionysos ('))
     const hasMic = others.some((d) => d.kind === 'audioinput' && d.deviceId !== 'default')
     return hasMic || others.length === all.length ? others : others.filter((d) => d.kind !== 'audioinput')
   }

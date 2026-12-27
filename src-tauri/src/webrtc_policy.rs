@@ -1,4 +1,4 @@
-//! Dionysos Glass (Linux) : appels bloqués sur « Connexion du protocole DTLS » avec Tailscale.
+//! Dionysos (Linux) : appels bloqués sur « Connexion du protocole DTLS » avec Tailscale.
 //!
 //! WebRTC rassemble des candidats sur toutes les interfaces, y compris celle de Tailscale
 //! (100.64.0.0/10, MTU 1280) : la poignée de main DTLS du vocal Discord s'y perd. Chromium sait

@@ -1,4 +1,4 @@
-// Dionysos Glass : vidéo (caméra, partage d'écran) invisible chez les autres.
+// Dionysos : vidéo (caméra, partage d'écran) invisible chez les autres.
 //
 // Le client web de Discord annonce en dur au serveur vocal les codecs vidéo H264 et VP8, en
 // encodage comme en décodage (champ `codecs` des messages JSON de la passerelle vocale), et le

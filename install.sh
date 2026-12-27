@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Installe Dionysos Glass pour l'utilisateur courant (Linux ou macOS), sans toucher à Vesktop.
+# Installe Dionysos pour l'utilisateur courant (Linux ou macOS), sans toucher à Vesktop.
 #
-#   curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash
 #
 #   install.sh                 télécharge la dernière version (aucun outil de compilation requis)
 #   install.sh --from-source   compile depuis ce dépôt (Rust, Node + pnpm, git), Linux seulement
@@ -10,7 +10,7 @@
 # Windows : install.ps1 (PowerShell).
 set -euo pipefail
 
-repo="PIWI10/dionysos-glass"
+repo="PIWI10/dionysos"
 mode="${1:-download}"
 
 case "$(uname -s)" in
@@ -20,34 +20,55 @@ case "$(uname -s)" in
 esac
 
 # Linux
-opt="$HOME/.local/opt/dionysos-glass"
-bin="$HOME/.local/bin/dionysos-glass"
-desktop="$HOME/.local/share/applications/dionysos-glass.desktop"
-icon="$HOME/.local/share/icons/hicolor/256x256/apps/dionysos-glass.png"
+opt="$HOME/.local/opt/dionysos"
+bin="$HOME/.local/bin/dionysos"
+desktop="$HOME/.local/share/applications/dionysos.desktop"
+icon="$HOME/.local/share/icons/hicolor/256x256/apps/dionysos.png"
 # macOS
-app="$HOME/Applications/Dionysos Glass.app"
+app="$HOME/Applications/Dionysos.app"
 
-apparmor_file="/etc/apparmor.d/dionysos-glass"
+apparmor_file="/etc/apparmor.d/dionysos"
+
+# L'appli s'appelait « Dionysos Glass » (dionysos-glass) jusqu'à la 2026.12.1. L'ancienne est retirée une fois la
+# nouvelle en place ; sa commande reste, pour les raccourcis clavier déjà réglés. Réglages et session ne bougent pas.
+remove_old_name() {
+  if [ "$os" = linux ]; then
+    rm -rf "$HOME/.local/opt/dionysos-glass" "$HOME/.local/opt/dionysos-glass.old"
+    rm -f "$HOME/.local/share/applications/dionysos-glass.desktop" \
+      "$HOME/.local/share/icons/hicolor/256x256/apps/dionysos-glass.png"
+    if [ "${1:-}" = keep-command ]; then
+      ! [ -L "$HOME/.local/bin/dionysos-glass" ] || ln -sfn dionysos "$HOME/.local/bin/dionysos-glass"
+    else
+      rm -f "$HOME/.local/bin/dionysos-glass"
+    fi
+    if [ -f /etc/apparmor.d/dionysos-glass ]; then
+      sudo apparmor_parser -R /etc/apparmor.d/dionysos-glass 2>/dev/null || true
+      sudo rm -f /etc/apparmor.d/dionysos-glass || true
+    fi
+  else
+    rm -rf "$HOME/Applications/Dionysos Glass.app"
+  fi
+}
 
 # Ubuntu 23.10+ : AppArmor interdit les espaces de noms utilisateur aux programmes sans profil, et le
-# bac à sable de Chromium ne démarre pas. Ce profil les autorise pour Dionysos Glass seulement (comme
+# bac à sable de Chromium ne démarre pas. Ce profil les autorise pour Dionysos seulement (comme
 # Chrome ou VS Code). Sans lui, l'appli tourne quand même, mais sans bac à sable.
 apparmor_profile() {
   [ "$(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null)" = 1 ] || return 0
   command -v apparmor_parser >/dev/null || return 0
-  echo "→ AppArmor bloque le bac à sable de Chromium ici : pose du profil dionysos-glass (sudo)"
+  echo "→ AppArmor bloque le bac à sable de Chromium ici : pose du profil dionysos (sudo)"
   local profile='abi <abi/4.0>,
 include <tunables/global>
 
-# Dionysos Glass : espaces de noms utilisateur pour le bac à sable de Chromium (CEF).
-profile dionysos-glass @{HOME}/.local/opt/dionysos-glass/dionysos-glass flags=(unconfined) {
+# Dionysos : espaces de noms utilisateur pour le bac à sable de Chromium (CEF).
+profile dionysos @{HOME}/.local/opt/dionysos/dionysos flags=(unconfined) {
   userns,
-  include if exists <local/dionysos-glass>
+  include if exists <local/dionysos>
 }'
   if printf '%s\n' "$profile" | sudo tee "$apparmor_file" >/dev/null && sudo apparmor_parser -r "$apparmor_file"; then
     echo "✓ Profil AppArmor posé : bac à sable Chromium actif"
   else
-    echo "• Profil non posé : Dionysos Glass tournera sans bac à sable Chromium" >&2
+    echo "• Profil non posé : Dionysos tournera sans bac à sable Chromium" >&2
   fi
 }
 
@@ -61,11 +82,12 @@ uninstall() {
   else
     rm -rf "$app"
   fi
-  echo "✓ Dionysos Glass retiré (réglages gardés)"
+  remove_old_name
+  echo "✓ Dionysos retiré (réglages gardés)"
 }
 
 running() {
-  pgrep -x dionysos-glass >/dev/null 2>&1 || pgrep -f "Dionysos Glass.app/" >/dev/null 2>&1
+  pgrep -x "dionysos|dionysos-glass" >/dev/null 2>&1 || pgrep -f "Dionysos( Glass)?.app/" >/dev/null 2>&1
 }
 
 sha256() {
@@ -95,7 +117,7 @@ refresh_menus() {
   case "$answer" in
     [oOyY]*)
       if dbus-send --session --type=method_call --dest=org.Cinnamon /org/Cinnamon org.Cinnamon.RestartCinnamon boolean:false 2>/dev/null; then
-        echo "✓ Cinnamon rechargé : « Dionysos Glass » est dans le menu (Internet)"
+        echo "✓ Cinnamon rechargé : « Dionysos » est dans le menu (Internet)"
         return 0
       fi ;;
   esac
@@ -104,20 +126,20 @@ refresh_menus() {
 
 write_desktop() {
   mkdir -p "$(dirname "$bin")" "$(dirname "$desktop")" "$(dirname "$icon")"
-  ln -sfn "$opt/dionysos-glass" "$bin"
+  ln -sfn "$opt/dionysos" "$bin"
   cat > "$desktop" <<DESK
 [Desktop Entry]
 Type=Application
-Name=Dionysos Glass
+Name=Dionysos
 GenericName=Discord
 Comment=Discord in Rust with your own Vencord
 Exec=$bin %U
-Icon=dionysos-glass
+Icon=dionysos
 Terminal=false
 Categories=Network;InstantMessaging;
 Keywords=Discord;Vencord;Chat;Voice;
 MimeType=x-scheme-handler/discord;
-StartupWMClass=dionysos-glass
+StartupWMClass=dionysos
 DESK
 }
 
@@ -129,14 +151,14 @@ download() {
   local arch asset url expected
   arch="$(uname -m)"
   case "$os-$arch" in
-    linux-x86_64) asset="dionysos-glass-linux-x86_64.tar.gz" ;;
-    macos-arm64) asset="dionysos-glass-macos-arm64.dmg" ;;
+    linux-x86_64) asset="dionysos-linux-x86_64.tar.gz" ;;
+    macos-arm64) asset="dionysos-macos-arm64.dmg" ;;
     *) echo "✗ Pas de version précompilée pour $os-$arch : essayer --from-source" >&2; exit 1 ;;
   esac
   # Sur le disque : /tmp est souvent en mémoire, trop petit pour 500 Mo quand il est déjà rempli.
   local work="${TMPDIR:-${XDG_CACHE_HOME:-$HOME/.cache}}"
   mkdir -p "$work"
-  tmp="$(mktemp -d "${work%/}/dionysos-glass.XXXXXX")"
+  tmp="$(mktemp -d "${work%/}/dionysos.XXXXXX")"
   # DIONYSOS_RELEASE_URL : autre source des fichiers (tests, miroir), ex. file:///chemin/vers/dossier
   url="${DIONYSOS_RELEASE_URL:-https://github.com/$repo/releases/latest/download}"
   echo "→ $asset"
@@ -152,13 +174,14 @@ download() {
     tar -xzf "$tmp/$asset" -C "$tmp"
     rm -rf "$opt.new"
     mkdir -p "$(dirname "$opt")"
-    mv "$tmp/dionysos-glass" "$opt.new"
+    mv "$tmp/dionysos" "$opt.new"
     rm -rf "$opt" && mv "$opt.new" "$opt"
     write_desktop
-    install -m644 "$opt/dionysos-glass.png" "$icon"
+    install -m644 "$opt/dionysos.png" "$icon"
+    remove_old_name keep-command
     command -v update-desktop-database >/dev/null && update-desktop-database -q "$(dirname "$desktop")" || true
     apparmor_profile
-    echo "✓ Installé : commande dionysos-glass, lanceur « Dionysos Glass »"
+    echo "✓ Installé : commande dionysos, lanceur « Dionysos »"
     refresh_menus
   else
     local mnt
@@ -166,10 +189,11 @@ download() {
     hdiutil attach -nobrowse -quiet -mountpoint "$mnt" "$tmp/$asset"
     mkdir -p "$HOME/Applications"
     rm -rf "$app"
-    cp -R "$mnt/Dionysos Glass.app" "$app"
+    cp -R "$mnt/Dionysos.app" "$app"
     hdiutil detach -quiet "$mnt"
     # Build non signé : on retire la quarantaine posée par le téléchargement.
     xattr -dr com.apple.quarantine "$app" 2>/dev/null || true
+    remove_old_name
     echo "✓ Installé : $app"
   fi
 }
@@ -184,13 +208,14 @@ from_source() {
   rm -rf "$opt.new"
   mkdir -p "$opt.new"
   cp -a src-tauri/.cef/. "$opt.new/"
-  install -m755 src-tauri/target/release/dionysos-glass "$opt.new/dionysos-glass"
-  install -m644 src-tauri/icons/icon.png "$opt.new/dionysos-glass.png"
+  install -m755 src-tauri/target/release/dionysos "$opt.new/dionysos"
+  install -m644 src-tauri/icons/icon.png "$opt.new/dionysos.png"
   rm -rf "$opt" && mv "$opt.new" "$opt"
   write_desktop
-  install -m644 "$opt/dionysos-glass.png" "$icon"
+  install -m644 "$opt/dionysos.png" "$icon"
+  remove_old_name keep-command
   apparmor_profile
-  echo "✓ Installé depuis les sources : commande dionysos-glass, lanceur « Dionysos Glass »"
+  echo "✓ Installé depuis les sources : commande dionysos, lanceur « Dionysos »"
   refresh_menus
 }
 
@@ -199,7 +224,7 @@ case "$mode" in
 esac
 
 if running; then
-  echo "✗ Dionysos Glass est ouvert : le fermer avant d'installer" >&2
+  echo "✗ Dionysos est ouvert : le fermer avant d'installer" >&2
   exit 1
 fi
 
@@ -209,4 +234,4 @@ case "$mode" in
   *) echo "Usage : install.sh [--from-source | --uninstall]" >&2; exit 1 ;;
 esac
 
-echo "  Image de fond du thème : dionysos-glass --wallpaper <image>   (none = dégradé)"
+echo "  Image de fond du thème : dionysos --wallpaper <image>   (none = dégradé)"

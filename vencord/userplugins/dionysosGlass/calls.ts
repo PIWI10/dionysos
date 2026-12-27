@@ -1,5 +1,5 @@
 /*
- * Appels : télécommande (`dionysos-glass --call …`, src-tauri/src/remote.rs), qualité de stream par défaut
+ * Appels : télécommande (`dionysos --call …`, src-tauri/src/remote.rs), qualité de stream par défaut
  * et message clair quand la caméra est prise par une autre appli.
  */
 import { DataStore } from "@api/index";

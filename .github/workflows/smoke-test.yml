@@ -1,4 +1,4 @@
-# Dionysos Glass : installe la dernière version publiée comme un utilisateur (commandes du README),
+# Dionysos : installe la dernière version publiée comme un utilisateur (commandes du README),
 # lance l'appli et vérifie de l'intérieur qu'elle marche, sur Ubuntu et Windows.
 name: Smoke test
 
@@ -22,10 +22,10 @@ jobs:
         with:
           persist-credentials: false
       - name: Install, exactly as the README says
-        run: curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.sh | bash
+        run: curl -fsSL https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.sh | bash
       - uses: ./.github/actions/smoke-linux
         with:
-          command: ~/.local/bin/dionysos-glass
+          command: ~/.local/bin/dionysos
           name: ubuntu-${{ matrix.version }}
 
   deb:
@@ -38,12 +38,12 @@ jobs:
           persist-credentials: false
       - name: Install the published .deb
         run: |
-          curl -fsSLO https://github.com/PIWI10/dionysos-glass/releases/latest/download/dionysos-glass-amd64.deb
+          curl -fsSLO https://github.com/PIWI10/dionysos/releases/latest/download/dionysos-amd64.deb
           sudo apt-get update -q
-          sudo apt-get install -y -q ./dionysos-glass-amd64.deb
+          sudo apt-get install -y -q ./dionysos-amd64.deb
       - uses: ./.github/actions/smoke-linux
         with:
-          command: dionysos-glass
+          command: dionysos
           name: ubuntu-24.04-deb
 
   windows:
@@ -61,15 +61,15 @@ jobs:
 
       - name: Install, exactly as the README says
         shell: pwsh
-        run: irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex
+        run: irm https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.ps1 | iex
 
       - name: Run and check
         shell: pwsh
         run: |
-          $exe = Join-Path $env:LOCALAPPDATA 'Dionysos Glass\dionysos-glass.exe'
+          $exe = Join-Path $env:LOCALAPPDATA 'Dionysos\dionysos.exe'
           if (-not (Test-Path $exe)) {
-            Get-ChildItem $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter dionysos-glass.exe -ErrorAction SilentlyContinue | Select-Object -First 5 FullName
-            throw "dionysos-glass.exe not found where the README says"
+            Get-ChildItem $env:LOCALAPPDATA, $env:ProgramFiles -Recurse -Filter dionysos.exe -ErrorAction SilentlyContinue | Select-Object -First 5 FullName
+            throw "dionysos.exe not found where the README says"
           }
           $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
           $p = Start-Process $exe -PassThru
@@ -77,7 +77,7 @@ jobs:
           # le journal montre la page Discord chargée (plugins Shelter actifs), 4 min au plus.
           $logFile = "$env:APPDATA\dionysos-glass\logs\latest.log"
           for ($i = 0; $i -lt 48; $i++) {
-            if ($p.HasExited) { throw "dionysos-glass.exe exited (code $($p.ExitCode))" }
+            if ($p.HasExited) { throw "dionysos.exe exited (code $($p.ExitCode))" }
             if ((Test-Path $logFile) -and ((Get-Content $logFile -Raw) -match 'PTT enabled')) { break }
             Start-Sleep 5
           }
@@ -100,7 +100,7 @@ jobs:
             foreach ($mark in 'Loading plugins', 'est à jour|Mise à jour disponible|status client error', 'PTT enabled') {
               if ($log -notmatch $mark) { throw "missing in the app log: $mark" }
             }
-            "✓ Dionysos Glass runs on Windows (page loaded, Shelter plugins active; no debugging port, so no in-page check)"
+            "✓ Dionysos runs on Windows (page loaded, Shelter plugins active; no debugging port, so no in-page check)"
           }
 
       - name: Collect the app log

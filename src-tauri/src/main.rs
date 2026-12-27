@@ -109,7 +109,7 @@ fn should_disable_plugins() -> bool {
   args::is_safemode()
 }
 
-/// Dionysos Glass : bac à sable de Chromium coupé seulement sur demande explicite.
+/// Dionysos : bac à sable de Chromium coupé seulement sur demande explicite.
 #[cfg(target_os = "linux")]
 fn no_sandbox_requested() -> bool {
   std::env::var("DIONYSOS_NO_SANDBOX").is_ok_and(|v| v == "1") || userns_blocked_by_apparmor()
@@ -117,7 +117,7 @@ fn no_sandbox_requested() -> bool {
 
 /// Ubuntu 23.10 et plus : AppArmor interdit les espaces de noms utilisateur aux programmes sans
 /// profil, et le bac à sable de Chromium s'arrête net (« SUID sandbox helper … not configured »).
-/// `install.sh` pose un profil `dionysos-glass` qui les autorise ; sans lui, on démarre sans bac à
+/// `install.sh` pose un profil `dionysos` qui les autorise ; sans lui, on démarre sans bac à
 /// sable plutôt que de planter, en le disant.
 #[cfg(target_os = "linux")]
 fn userns_blocked_by_apparmor() -> bool {
@@ -129,13 +129,13 @@ fn userns_blocked_by_apparmor() -> bool {
   let label = std::fs::read_to_string("/proc/self/attr/apparmor/current")
     .or_else(|_| std::fs::read_to_string("/proc/self/attr/current"))
     .unwrap_or_default();
-  if label.contains("dionysos-glass") {
+  if label.contains("dionysos") {
     return false;
   }
   static WARNED: std::sync::Once = std::sync::Once::new();
   WARNED.call_once(|| {
     eprintln!(
-      "[dionysos-glass] AppArmor blocks Chromium's sandbox here and the dionysos-glass profile is not \
+      "[dionysos] AppArmor blocks Chromium's sandbox here and the dionysos profile is not \
        installed: running WITHOUT the sandbox. Run install.sh again to install the profile (sudo)."
     )
   });
@@ -150,7 +150,7 @@ fn main() {
     return;
   }
 
-  // Dionysos Glass : Dorion relance toujours le processus avec --no-sandbox. Ici le bac à sable
+  // Dionysos : Dorion relance toujours le processus avec --no-sandbox. Ici le bac à sable
   // de Chromium reste actif ; DIONYSOS_NO_SANDBOX=1 rétablit l'ancien comportement en dépannage.
   #[cfg(target_os = "linux")]
   if no_sandbox_requested() && std::env::var_os("DORION_CEF_ARG_REEXEC").is_none() {
@@ -176,7 +176,7 @@ fn main() {
     return;
   }
 
-  // Dionysos Glass : `--call <action>` parle à l'appli déjà ouverte (raccourcis clavier, widgets).
+  // Dionysos : `--call <action>` parle à l'appli déjà ouverte (raccourcis clavier, widgets).
   #[cfg(unix)]
   if let Some(action) = args::get_call() {
     if let Err(e) = remote::send(&action) {
@@ -189,7 +189,7 @@ fn main() {
   // Ensure config is created
   Config::init();
 
-  // Dionysos Glass : `--wallpaper <image|none>` régénère le thème et sort ; sinon le thème
+  // Dionysos : `--wallpaper <image|none>` régénère le thème et sort ; sinon le thème
   // par défaut est écrit au premier lancement (jamais écrasé ensuite).
   if let Some(picture) = args::get_wallpaper() {
     match glass::set_wallpaper(&picture) {
@@ -349,7 +349,7 @@ fn main() {
     // unused Chromium features
     command_line_args.push(("disable-features".into(), Some("Autofill,SidePanel,Collaboration,WebBluetooth,Geolocation,Translate,Prerender,Prefetch,Shopping,MediaSession,PrivacySandbox".into())));
     // Les fenêtres détachées portent le nom de l'appli (icône, règles de fenêtres), pas « Chromium ».
-    command_line_args.push(("class".into(), Some("dionysos-glass".into())));
+    command_line_args.push(("class".into(), Some(helpers::exe_name())));
     command_line_args.push(("renderer-process-limit".into(), Some("1".into())));
 
     // semicolon-separated extra Chromium switches, "name" or "name=value"
@@ -363,7 +363,7 @@ fn main() {
       }
     }
 
-    // Dionysos Glass : WebRTC limité à la route par défaut (sinon l'interface Tailscale bloque la
+    // Dionysos : WebRTC limité à la route par défaut (sinon l'interface Tailscale bloque la
     // poignée de main DTLS du vocal). Préférence de profil : CEF ignore l'option de ligne de commande.
     release::wait_for_previous_instance(&context.config().identifier);
     webrtc_policy::pin(&context.config().identifier, &data_dir());
@@ -382,7 +382,7 @@ fn main() {
       }
     });
 
-    // Dionysos Glass : les fenêtres détachées de Discord (appel, stream) s'ouvrent ; tout autre lien
+    // Dionysos : les fenêtres détachées de Discord (appel, stream) s'ouvrent ; tout autre lien
     // part dans le navigateur.
     tauri_runtime_cef::set_popup_policy(|req| {
       req.url.starts_with("about:devtools") || req.url == "https://discord.com/popout"
@@ -548,7 +548,7 @@ fn main() {
 
       let config = get_config();
       let preinject = PREINJECT.clone();
-      let title = "Dionysos Glass";
+      let title = "Dionysos";
       let mut win = WebviewWindowBuilder::new(app, "main", url_ext)
         .title(title)
         .resizable(true)
@@ -577,9 +577,9 @@ fn main() {
         "".to_string()
       } else {
         // Preinject is bundled with "use strict" so we put it in it's own function to prevent potential client mod issues
-        // Dionysos Glass : seulement dans les pages de Discord (et ses fenêtres détachées, about:blank). Un autre
+        // Dionysos : seulement dans les pages de Discord (et ses fenêtres détachées, about:blank). Un autre
         // site ouvert dans la fenêtre recevait Vencord, Shelter et une copie des réglages.
-        format!("if(!/(^|\\.)discord\\.com$/.test(location.hostname) && location.protocol !== 'about:') {{throw new Error('Dionysos Glass: not a Discord page');}} console.log(window.location);if(window.__DORION_INIT__) {{throw new Error('Dorion already began initializing');}} window.__DORION_INIT__ = true; {preinject};{client_mods}")
+        format!("if(!/(^|\\.)discord\\.com$/.test(location.hostname) && location.protocol !== 'about:') {{throw new Error('Dionysos: not a Discord page');}} console.log(window.location);if(window.__DORION_INIT__) {{throw new Error('Dorion already began initializing');}} window.__DORION_INIT__ = true; {preinject};{client_mods}")
       };
 
       if !init_script.is_empty() {

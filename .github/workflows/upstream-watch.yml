@@ -1,4 +1,4 @@
-# Dionysos Glass : veille hebdomadaire.
+# Dionysos : veille hebdomadaire.
 # Nouveau Vencord, Shelter ou Chromium : compilé dans l'appli, contrôlé sur un Ubuntu neuf, puis proposé en pull
 # request (jamais intégré tout seul). Contrôle raté : une issue. Nouveau Dorion : une issue.
 name: Upstream watch
@@ -56,7 +56,7 @@ jobs:
       - uses: ./.github/actions/smoke-linux
         if: steps.bump.outputs.changed == 'true'
         with:
-          command: ~/.local/bin/dionysos-glass
+          command: ~/.local/bin/dionysos
           name: upstream
 
   propose:

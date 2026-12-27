@@ -1,20 +1,20 @@
-# Installe Dionysos Glass sous Windows (utilisateur courant), sans droits administrateur.
+# Installe Dionysos sous Windows (utilisateur courant), sans droits administrateur.
 #
-#   irm https://raw.githubusercontent.com/PIWI10/dionysos-glass/glass/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/PIWI10/dionysos/glass/install.ps1 | iex
 #
 # Télécharge le dernier installeur, vérifie sa somme SHA-256, puis l'exécute en silencieux.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$repo = 'PIWI10/dionysos-glass'
-$asset = 'dionysos-glass-windows-x64-setup.exe'
+$repo = 'PIWI10/dionysos'
+$asset = 'dionysos-windows-x64-setup.exe'
 $base = "https://github.com/$repo/releases/latest/download"
 
 if ([Environment]::Is64BitOperatingSystem -eq $false) {
-  throw 'Dionysos Glass needs 64-bit Windows.'
+  throw 'Dionysos needs 64-bit Windows.'
 }
 
-$dir = Join-Path $env:TEMP ('dionysos-glass-' + [guid]::NewGuid())
+$dir = Join-Path $env:TEMP ('dionysos-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $dir | Out-Null
 try {
   $setup = Join-Path $dir $asset
@@ -30,8 +30,8 @@ try {
 
   # NSIS : /S = silencieux, installation pour l'utilisateur courant.
   Start-Process -FilePath $setup -ArgumentList '/S' -Wait
-  Write-Host 'Installed: "Dionysos Glass" is in the Start menu.'
-  Write-Host 'Background picture: & "$env:LOCALAPPDATA\Dionysos Glass\dionysos-glass.exe" --wallpaper <picture>   (none = gradient)'
+  Write-Host 'Installed: "Dionysos" is in the Start menu.'
+  Write-Host 'Background picture: & "$env:LOCALAPPDATA\Dionysos\dionysos.exe" --wallpaper <picture>   (none = gradient)'
 }
 finally {
   Remove-Item -Recurse -Force $dir -ErrorAction SilentlyContinue
