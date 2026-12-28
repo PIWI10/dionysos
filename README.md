@@ -122,6 +122,9 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 - **Vencord built in**: a pinned Vencord with 181 plugins plus yours (`vencord/userplugins/`), compiled
   into the app. On first launch your Vencord plugin settings are picked up from **Vesktop** or
   **Vencord Desktop** if you have one of them, on any system.
+- **Discord's tracking is blocked**: the official app reports what you do in it (the `science` requests). Vencord's
+  NoTrack stops them, from the first launch. Checked by moving from channel to channel: none was sent. Your messages,
+  calls and account still go through Discord, as in any client; Vesktop and Vencord block it too.
 - **Share your screen with the PC's sound** (Linux): games, music and videos are heard, the voices of the call are not,
   so nobody hears themselves. It needs PipeWire and its tools (`pw-loopback`, `pw-dump`, `pw-link`), present on current
   desktops; without them the share works, silently. Default quality: 1080p at 60 FPS if yours was "Source" or 120 FPS.

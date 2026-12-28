@@ -86,6 +86,9 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 - **Vencord intégré** : un Vencord épinglé, 181 plugins + les tiens (`vencord/userplugins/`), compilé
   dans l'appli. Au premier lancement, tes réglages de plugins sont repris de **Vesktop** ou de
   **Vencord Desktop** si tu en as un, sur tous les systèmes.
+- **Le suivi de Discord est bloqué** : l'appli officielle rapporte ce que tu y fais (les requêtes `science`). NoTrack, de
+  Vencord, les arrête dès le premier lancement. Vérifié en passant d'un salon à l'autre : aucune n'est partie. Tes messages,
+  tes appels et ton compte passent toujours par Discord, comme partout ; Vesktop et Vencord le bloquent aussi.
 - **Partage d'écran avec le son du PC** (Linux) : jeux, musique et vidéos s'entendent, pas les voix de l'appel, donc
   personne ne s'entend en écho. Il faut PipeWire et ses outils (`pw-loopback`, `pw-dump`, `pw-link`), présents sur les
   bureaux actuels ; sans eux, le partage marche, muet. Qualité par défaut : 1080p à 60 images/s si la tienne était

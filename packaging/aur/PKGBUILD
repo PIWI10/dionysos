@@ -1,6 +1,6 @@
 # Maintainer: PIWI10 <150927871+PIWI10@users.noreply.github.com>
 pkgname=dionysos-bin
-pkgver=2026.12.1
+pkgver=2026.12.2
 _tag="glass-$pkgver"
 pkgrel=1
 pkgdesc="Discord in a Rust window (fork of Dorion, CEF) with Vencord built in and a frosted glass theme"
@@ -15,8 +15,8 @@ conflicts=('dionysos')
 options=('!strip' '!debug')
 source=("dionysos-$pkgver.tar.gz::$url/releases/download/$_tag/dionysos-linux-x86_64.tar.gz"
         "dionysos-$pkgver.desktop::https://raw.githubusercontent.com/PIWI10/dionysos/$_tag/packaging/dionysos.desktop")
-sha256sums=('e460126e9d348c82b198cf67b0f44427be2f17d747fbec2a43632111fe50697f'
-            'c1915ce2ed9ef18bef12f28ab209cc139aacdefc53aec4af06918f7dcf902c2d')
+sha256sums=('4cb98cda20ec3eb4cdc6289ad092b9079694832ea756cde6e6c8eab36e67bbd3'
+            'eaedbbd7920c4d25b03bfd739fcef8d0f54e8adbace09c9ce2ee874c48973b6e')
 
 package() {
   install -d "$pkgdir/usr/lib" "$pkgdir/usr/bin"

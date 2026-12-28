@@ -32,7 +32,7 @@
     <a href="#film">Le film</a>
     <a href="#look">Ton image</a>
     <a href="#vencord">Vencord</a>
-    <a href="#sharing">Partage d'écran</a>
+    <a href="#tracking">Suivi</a>
     <a href="#keys">Raccourcis</a>
     <a href="#trust">Ce qui tourne</a>
     <a href="#before">Avant d'installer</a>
@@ -119,7 +119,7 @@
     <dl>
       <div><dt>181 plugins</dt><dd>Chacun s'active d'un clic. Tu peux aussi compiler l'appli avec les tiens.</dd></div>
       <div><dt>Messages supprimés</dt><dd>Un message supprimé pendant que l'appli est ouverte reste lisible, en rouge. Ce plugin est coupé tant que tu ne l'actives pas.</dd></div>
-      <div><dt>Un stream à ta mesure</dt><dd>Choisis la définition jusqu'à celle de ton écran, et jusqu'à 120 images par seconde. Le 1080p à 60 prend déjà environ deux cœurs du processeur.</dd></div>
+      <div><dt>Un stream à ta mesure</dt><dd>Choisis la définition jusqu'à celle de ton écran, et jusqu'à 120 images par seconde. Le 1080p à 60 prend déjà environ deux cœurs du processeur. Sous Linux, le son du PC part avec, sans les voix de l'appel.</dd></div>
     </dl>
     <figure class="shot">
       <img src="../site/stream-fr.webp" width="1400" height="882" loading="lazy" alt="Menu du stream : définition sur Source, 120 images par seconde">
@@ -127,16 +127,16 @@
     </figure>
   </section>
 
-  <section id="sharing">
-    <h2>Tes amis entendent le jeu, pas leur propre voix</h2>
-    <p>Sous Linux, un navigateur qui partage le son du PC renvoie aussi les voix de l'appel : chacun s'entend en écho. Dionysos mélange toutes les applis sauf Discord et n'envoie que ça.</p>
+  <section id="tracking">
+    <h2>Discord suit tes clics. Ici, non.</h2>
+    <p>L'appli officielle rapporte à Discord ce que tu y fais : les salons que tu ouvres, les boutons que tu presses. Vencord bloque ces rapports et, dans Dionysos, il le fait dès le premier lancement.</p>
     <div class="routes">
-      <ul><li>Jeu</li><li>Musique</li><li>Vidéo</li></ul>
-      <p class="to viewers">part chez ceux qui regardent</p>
-      <ul class="kept"><li>Voix de l'appel</li></ul>
-      <p class="to you">reste dans ton casque</p>
+      <ul><li>Messages</li><li>Voix</li><li>Vidéo</li></ul>
+      <p class="to viewers">part chez tes amis</p>
+      <ul class="kept"><li>Tes clics</li></ul>
+      <p class="to you">n'est pas envoyé</p>
     </div>
-    <p>Il s'appuie sur PipeWire, déjà présent sur les bureaux actuels. Les streams montent à 1080p à 60 images par seconde, et au-delà.</p>
+    <p>On l'a vérifié en passant d'un salon à l'autre : aucune requête de suivi n'est partie. Tes messages, tes appels et ton compte passent toujours par Discord, comme avec n'importe quel client.</p>
   </section>
 
   <section id="keys">
@@ -164,7 +164,7 @@ bindr = , mouse:276, exec, dionysos --call mute</code></pre>
   <section id="before">
     <h2>Avant d'installer</h2>
     <ul class="plain">
-      <li>Il n'est pas plus léger que Vesktop : le moteur reste Chromium.</li><li>Les clients modifiés enfreignent les conditions de Discord. Le risque est pour toi.</li><li>Les versions Windows et macOS ne sont pas signées : ton système t'avertira la première fois.</li><li>Le son partagé sans écho et le bac à sable concernent Linux. Les autres limites sont <a href="https://github.com/PIWI10/dionysos/blob/glass/README.fr.md#limites-connues">écrites noir sur blanc</a>.</li>
+      <li>Il n'est pas plus léger que Vesktop : le moteur reste Chromium.</li><li>Les clients modifiés enfreignent les conditions de Discord. Le risque est pour toi.</li><li>Les versions Windows et macOS ne sont pas signées : ton système t'avertira la première fois.</li><li>Le son du PC dans un stream et le bac à sable concernent Linux. Les autres limites sont <a href="https://github.com/PIWI10/dionysos/blob/glass/README.fr.md#limites-connues">écrites noir sur blanc</a>.</li>
     </ul>
     <p class="again"><a class="cta" href="#install">Installer Dionysos</a> <a class="ask" href="https://discord.gg/EgvSsVufhC">Poser une question sur le serveur Discord</a></p>
   </section>

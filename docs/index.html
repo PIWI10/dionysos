@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dionysos: Discord, but better</title>
-<meta name="description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and screen sharing with the PC's sound on Linux.">
+<meta name="description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and Discord's tracking of your clicks blocked.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'">
 <meta property="og:title" content="Dionysos: Discord, but better">
-<meta property="og:description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and screen sharing with the PC's sound on Linux.">
+<meta property="og:description" content="An open source Discord client for Linux, Windows and macOS: frosted glass that takes the colour of your picture, Vencord built in, and Discord's tracking of your clicks blocked.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://piwi10.github.io/dionysos/">
 <meta property="og:image" content="https://piwi10.github.io/dionysos/site/partage.jpg">
@@ -32,7 +32,7 @@
     <a href="#film">The film</a>
     <a href="#look">Your picture</a>
     <a href="#vencord">Vencord</a>
-    <a href="#sharing">Screen sharing</a>
+    <a href="#tracking">Tracking</a>
     <a href="#keys">Shortcuts</a>
     <a href="#trust">What it runs</a>
     <a href="#before">Before you install</a>
@@ -119,7 +119,7 @@
     <dl>
       <div><dt>181 plugins</dt><dd>Each one turns on with a click. You can also build the app with your own.</dd></div>
       <div><dt>Deleted messages</dt><dd>A message deleted while the app is open stays readable, in red. This plugin is off until you turn it on.</dd></div>
-      <div><dt>Streams your way</dt><dd>Choose the resolution up to your screen's, and up to 120 frames per second. 1080p at 60 already takes about two processor cores.</dd></div>
+      <div><dt>Streams your way</dt><dd>Choose the resolution up to your screen's, and up to 120 frames per second. 1080p at 60 already takes about two processor cores. On Linux, your PC's sound goes along, without the voices of the call.</dd></div>
     </dl>
     <figure class="shot">
       <img src="site/stream-en.webp" width="1400" height="882" loading="lazy" alt="Stream menu: resolution set to Source, frame rate set to 120">
@@ -127,16 +127,16 @@
     </figure>
   </section>
 
-  <section id="sharing">
-    <h2>Your viewers hear the game, not themselves</h2>
-    <p>On Linux, a browser that shares the PC's sound also sends back the voices of the call: everyone hears their own echo. Dionysos mixes every app except Discord and sends only that.</p>
+  <section id="tracking">
+    <h2>Discord tracks your clicks. Not here.</h2>
+    <p>The official app reports what you do in it to Discord: the channels you open, the buttons you press. Vencord blocks those reports, and in Dionysos it does so from the first launch.</p>
     <div class="routes">
-      <ul><li>Game</li><li>Music</li><li>Video</li></ul>
-      <p class="to viewers">goes to your viewers</p>
-      <ul class="kept"><li>Voices of the call</li></ul>
-      <p class="to you">stays in your headset</p>
+      <ul><li>Messages</li><li>Voice</li><li>Video</li></ul>
+      <p class="to viewers">goes to your friends</p>
+      <ul class="kept"><li>Your clicks</li></ul>
+      <p class="to you">is not sent</p>
     </div>
-    <p>It uses PipeWire, already there on current desktops. Streams go up to 1080p at 60 frames per second and beyond.</p>
+    <p>We checked by moving from channel to channel: no tracking request left the app. Your messages, calls and account still go through Discord, as in any client.</p>
   </section>
 
   <section id="keys">
@@ -164,7 +164,7 @@ bindr = , mouse:276, exec, dionysos --call mute</code></pre>
   <section id="before">
     <h2>Before you install</h2>
     <ul class="plain">
-      <li>It is not lighter than Vesktop: the engine is still Chromium.</li><li>Modified clients break Discord's terms of service. The risk is yours.</li><li>The Windows and macOS builds are not signed, so your system will warn you the first time.</li><li>Sound in screen sharing without echo and the sandbox are about Linux. The other limits are <a href="https://github.com/PIWI10/dionysos#known-limits">written down</a>.</li>
+      <li>It is not lighter than Vesktop: the engine is still Chromium.</li><li>Modified clients break Discord's terms of service. The risk is yours.</li><li>The Windows and macOS builds are not signed, so your system will warn you the first time.</li><li>Sound in screen sharing and the sandbox are about Linux. The other limits are <a href="https://github.com/PIWI10/dionysos#known-limits">written down</a>.</li>
     </ul>
     <p class="again"><a class="cta" href="#install">Install Dionysos</a> <a class="ask" href="https://discord.gg/EgvSsVufhC">Ask a question on the Discord server</a></p>
   </section>

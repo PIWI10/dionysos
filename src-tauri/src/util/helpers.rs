@@ -129,7 +129,7 @@ pub fn is_windows_7() -> bool {
 
 /// Nom de l'exécutable : « dionysos », ou « dionysos-glass » pour une installation d'avant le changement de nom.
 /// Le lanceur, son icône et la classe de fenêtre portent le même.
-#[cfg(target_os = "linux")]
+#[cfg(not(target_os = "windows"))]
 pub fn exe_name() -> String {
   std::env::current_exe()
     .ok()
