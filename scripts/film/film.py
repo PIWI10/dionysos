@@ -206,32 +206,38 @@ if sorte in('schema','verrou'):
     VERT=(.62,1,.80); ROUGE=(1,.13,.11); BLANC=(1,.985,.97)
 
 if sorte=='schema':
-    sol(-2.45); L={'fr':('Le jeu','Leurs voix','Tes amis'),'en':('The game','Their voices','Your friends')}[lg]
+    sol(-2.45); L={'fr':('Tes messages','Tes clics','Tes amis'),'en':('Your messages','Your clicks','Your friends')}[lg]
     mv,ev_=emission(VERT,1); mr,er=emission(BLANC,1); ma,ea=emission(VERT,1); mt,_=emission(BLANC,.92); mc,ec=emission(ROUGE,1.3)
     X0,X1=-2.95,2.95; Z1,Z2=-.10,-1.42
-    jeu=groupe(X0,0,Z1,.92)   # manette
-    boite(jeu,mv,(1.0,.20,.46),(0,0,.06),.2); boite(jeu,mv,(.34,.20,.62),(-.44,0,-.10),.17,math.radians(16)); boite(jeu,mv,(.34,.20,.62),(.44,0,-.10),.17,math.radians(-16))
-    boite(jeu,noir,(.26,.06,.08),(-.30,-.10,.10),.02); boite(jeu,noir,(.08,.06,.26),(-.30,-.10,.10),.02)
-    for dx,dz in((.22,.10),(.38,.10),(.30,.18),(.30,.02)): disque(jeu,noir,.042,.06,(dx,-.10,dz))
-    voix=groupe(X0,0,Z2,.92)   # bulle
-    boite(voix,mr,(1.05,.20,.60),(0,0,.06),.2); boite(voix,mr,(.26,.18,.26),(-.26,0,-.24),.03,math.radians(45))
+    voix=groupe(X0,0,Z1+.06,.92)   # bulle
+    boite(voix,mv,(1.05,.20,.60),(0,0,.06),.2); boite(voix,mv,(.26,.18,.26),(-.26,0,-.24),.03,math.radians(45))
     for dx in(-.26,0,.26): disque(voix,noir,.062,.06,(dx,-.10,.08))
-    amis=groupe(X1,0,Z1-.02,1.0)   # casque
-    arc(amis,ma,.48,.065,0,math.pi,(0,0,.02)); boite(amis,ma,(.24,.26,.46),(-.47,0,-.14),.11); boite(amis,ma,(.24,.26,.46),(.47,0,-.14),.11)
-    for t_,x,z in((L[0],X0,Z1-.62),(L[1],X0,Z2-.58),(L[2],X1,Z1-.62)): texte(t_,.30,(x,-.05,z),mt)
+    souris=groupe(X0-.16,0,Z2+.48,.92)   # pointeur de souris
+    pts=[(0,0),(0,-.86),(.20,-.66),(.33,-.97),(.47,-.91),(.34,-.61),(.61,-.61)]
+    me=bpy.data.meshes.new('souris'); me.from_pydata([(x,-.09,z) for x,z in pts]+[(x,.09,z) for x,z in pts],[],[tuple(range(7)),tuple(range(13,6,-1))]+[(k,k+7,(k+1)%7+7,(k+1)%7) for k in range(7)]); ob=bpy.data.objects.new('souris',me); sc.collection.objects.link(ob); me.materials.append(mr); ob.parent=souris; b=ob.modifiers.new('b','BEVEL'); b.width=.028; b.segments=4
+    amis=groupe(X1,0,Z1+.10,1.0)   # deux personnes
+    for dx in(-.33,.33):
+        disque(amis,ma,.165,.18,(dx,0,.20)); pts=[(dx+.295*math.cos(math.pi*k/24),-.40+.36*math.sin(math.pi*k/24)) for k in range(25)]; n_=len(pts)
+        me=bpy.data.meshes.new('buste'); me.from_pydata([(x,-.09,z) for x,z in pts]+[(x,.09,z) for x,z in pts],[],[tuple(range(n_-1,-1,-1)),tuple(range(n_,2*n_))]+[(k,(k+1)%n_,(k+1)%n_+n_,k+n_) for k in range(n_)]); ob=bpy.data.objects.new('buste',me); sc.collection.objects.link(ob); me.materials.append(ma); ob.parent=amis; b=ob.modifiers.new('b','BEVEL'); b.width=.03; b.segments=4
+    for t_,x,z in((L[0],X0,Z1-.62),(L[1],X0,Z2-.62),(L[2],X1,Z1-.62)): texte(t_,.30,(x,-.05,z),mt)
     XM=.25; paroi=groupe(XM,0,Z2+.06); boite(paroi,verre((.55,.40,.95),.6),(.13,1.0,1.02),(0,0,0),.05)
     croix=groupe(XM+.62,0,Z2+.06); K=[boite(croix,mc,(.085,.10,.60),(0,0,0),.04,math.radians(a_)) for a_ in(45,-45)]
     def rang(m,x0,x1,z,n): return [(boite(None,m,(.085,.085,1),(x0+(x1-x0)*k/(n-1),0,z),.042),k/(n-1),k) for k in range(n)]
-    B1=rang(mv,X0+.92,X1-.86,Z1,25); B2=rang(mr,X0+.92,XM-.24,Z2+.06,13)
+    B1=[boite(None,mv,(.17,.12,.17),(0,0,Z1+.02),.05) for _ in range(9)]; B2=[boite(None,mr,(.17,.12,.17),(0,0,Z2+.06),.05) for _ in range(6)]
+    A1,E1,A2,E2=X0+.95,X1-.92,X0+.95,XM-.20
     lum((-3,-5,7),2.4,520,(1,.95,1)); lum((6,3,4),3,620,(.45,.4,1)); a_=lum((0,5,2.4),5,900,(.55,.32,1),(0,0,-1)); a_.visible_glossy=False; al=lum((XM,-.6,Z2+1.5),.8,0,ROUGE,(XM,0,Z2-.5))
     cam=camera((0,-11.5,.5),(0,0,.3),50,5.6,11.5)
     onde=lambda k,t: .5+.5*math.sin(k*.95-t*11)*math.cos(k*.37+t*3.1)
     def f(t):
-        for o,q,k in B1: av=ease((t-.35-.65*q)/.22); o.scale=(1,1,max(.001,av*(.12+.50*onde(k,t))))
-        for o,q,k in B2: av=ease((t-1.0-.42*q)/.2); o.scale=(1,1,max(.001,av*(.12+.40*onde(k+5,t))))
+        # Des paquets qui voyagent : les messages arrivent, les clics s'écrasent sur la vitre.
+        def file(B,a,e,dep,vit):
+            n=len(B)
+            for k,o in enumerate(B):
+                d_=(t-dep)*vit-k/n; q=d_%1 if d_>=0 else -1; vis=0 if q<0 else ease(q/.10)*(1-ease((q-.93)/.07)); o.location.x=a+(e-a)*max(0,q); o.scale=(max(.001,vis),)*3; o.hide_render=vis<.02
+        file(B1,A1,E1,.30,.62); file(B2,A2,E2,.85,.95)
         c_=ease((t-1.5)/.16); er.inputs[0].default_value=(1,.985-.855*c_,.97-.86*c_,1); eclat=math.exp(-max(0,t-1.5)*5)*(t>1.5); er.inputs[1].default_value=1+.5*eclat; al.data.energy=60*c_+240*eclat
         for o in K: o.scale=(1,1,max(.001,out((t-1.5)/.25,4))); o.hide_render=t<1.5
-        paroi.location.x=XM+.05*eclat*math.sin((t-1.5)*60); g=ease((t-1.0)/.3); amis.scale=(1+.045*g*max(0,math.sin((t%.5)/.5*math.pi*2)),)*3; ea.inputs[1].default_value=.35+.65*g
+        paroi.location.x=XM+.05*eclat*math.sin((t-1.5)*60); g=ease((t-1.75)/.3); amis.scale=(1+.045*g*max(0,math.sin((t%.5)/.5*math.pi*2)),)*3; ea.inputs[1].default_value=.35+.65*g
         u=t/4; cam.location=(-.5+1.0*u,-11.7+.6*u,.75); vise(cam,(0,0,.02)); cam.data.dof.focus_distance=11.4
     anime.append(f)
 
