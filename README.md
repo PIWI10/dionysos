@@ -119,12 +119,13 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 
 - The whole of Discord in a native window: voice, video, screen sharing, DAVE end-to-end encryption
   (checked on Linux: `RTCPeerConnection`, `RTCRtpScriptTransform` and `getDisplayMedia` are there).
-- **Vencord built in**: a pinned Vencord with 181 plugins plus yours (`vencord/userplugins/`), compiled
+- **Vencord built in**: a pinned Vencord with more than 150 plugins plus yours (`vencord/userplugins/`), compiled
   into the app. On first launch your Vencord plugin settings are picked up from **Vesktop** or
   **Vencord Desktop** if you have one of them, on any system.
-- **Discord's tracking is blocked**: the official app reports what you do in it (the `science` requests). Vencord's
-  NoTrack stops them, from the first launch. Checked by moving from channel to channel: none was sent. Your messages,
-  calls and account still go through Discord, as in any client; Vesktop and Vencord block it too.
+- **Your clicks are no longer tracked**: the official app reports what you do in it (the `science` requests). Vencord's
+  NoTrack stops those reports, from the first launch. Checked by moving from channel to channel: none was sent. Game and
+  stream events, which count towards Discord's badges, still go through. Your messages, calls and account still go through
+  Discord, as in any client; Vesktop and Vencord block the same reports.
 - **Share your screen with the PC's sound** (Linux): games, music and videos are heard, the voices of the call are not,
   so nobody hears themselves. It needs PipeWire and its tools (`pw-loopback`, `pw-dump`, `pw-link`), present on current
   desktops; without them the share works, silently. Default quality: 1080p at 60 FPS if yours was "Source" or 120 FPS.
@@ -144,8 +145,10 @@ warning (macOS; `install.sh` removes the download quarantine for you).
 - **Saved themes**: keep several looks and switch in one click. On Omarchy, the app can follow the desktop's wallpaper and
   accent colour live.
 - **Updates in one click**: the app says when a new version is out, downloads it, checks its SHA-256, installs it and
-  reopens. **And back**: the same page puts the previous version back (Linux without the AUR or the `.deb`, macOS). With the `.deb`, it opens the release page instead;
-  the AUR package is updated by your AUR helper.
+  reopens. **And back**: on Linux (without the AUR or the `.deb`) and macOS, the same page offers the previous
+  version when there is one that fits your install. A new Linux install of 2026.12.2 has none yet: older versions expect
+  the app's former folder. Tried on Linux, not yet on macOS. With the `.deb`, updating opens the release page instead; the
+  AUR package is updated by your AUR helper.
 - Its own logo (`assets/logo/dionysos.svg`), a bunch of glass grapes; `scripts/gen-icons.sh` makes
   every icon from it (app, window, tray, "unread" dot).
 

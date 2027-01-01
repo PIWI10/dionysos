@@ -83,12 +83,13 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 
 - Discord complet dans une fenêtre native : vocal, vidéo, partage d'écran, chiffrement DAVE
   (vérifié sous Linux : `RTCPeerConnection`, `RTCRtpScriptTransform`, `getDisplayMedia` présents).
-- **Vencord intégré** : un Vencord épinglé, 181 plugins + les tiens (`vencord/userplugins/`), compilé
+- **Vencord intégré** : un Vencord épinglé, plus de 150 plugins + les tiens (`vencord/userplugins/`), compilé
   dans l'appli. Au premier lancement, tes réglages de plugins sont repris de **Vesktop** ou de
   **Vencord Desktop** si tu en as un, sur tous les systèmes.
-- **Le suivi de Discord est bloqué** : l'appli officielle rapporte ce que tu y fais (les requêtes `science`). NoTrack, de
-  Vencord, les arrête dès le premier lancement. Vérifié en passant d'un salon à l'autre : aucune n'est partie. Tes messages,
-  tes appels et ton compte passent toujours par Discord, comme partout ; Vesktop et Vencord le bloquent aussi.
+- **Tes clics ne sont plus suivis** : l'appli officielle rapporte ce que tu y fais (les requêtes `science`). NoTrack, de
+  Vencord, arrête ces rapports dès le premier lancement. Vérifié en passant d'un salon à l'autre : aucun n'est parti. Les
+  évènements de jeu et de stream, qui comptent pour les badges de Discord, passent encore. Tes messages, tes appels et ton
+  compte passent toujours par Discord, comme partout ; Vesktop et Vencord bloquent les mêmes rapports.
 - **Partage d'écran avec le son du PC** (Linux) : jeux, musique et vidéos s'entendent, pas les voix de l'appel, donc
   personne ne s'entend en écho. Il faut PipeWire et ses outils (`pw-loopback`, `pw-dump`, `pw-link`), présents sur les
   bureaux actuels ; sans eux, le partage marche, muet. Qualité par défaut : 1080p à 60 images/s si la tienne était
@@ -109,8 +110,10 @@ Les versions Windows et macOS ne sont pas signées : avertissement SmartScreen (
 - **Thèmes enregistrés** : garde plusieurs ambiances et passe de l'une à l'autre en un clic. Sous Omarchy, l'appli peut
   suivre en direct le fond d'écran et la couleur du bureau.
 - **Mises à jour en un clic** : l'appli signale une nouvelle version, la télécharge, contrôle son SHA-256, l'installe
-  et se relance. **Et retour** : la même page remet la version précédente (Linux hors AUR et `.deb`, macOS). Avec le `.deb`, elle ouvre la page de la
-  version ; le paquet AUR se met à jour avec ton assistant AUR.
+  et se relance. **Et retour** : sous Linux (hors AUR et `.deb`) et macOS, la même page propose la version précédente
+  s'il y en a une qui convient à ton installation. Une installation Linux neuve de la 2026.12.2 n'en a pas encore : les
+  versions d'avant attendent l'ancien dossier de l'appli. Essayé sous Linux, pas encore sur macOS. Avec le `.deb`, la mise
+  à jour ouvre la page de la version ; le paquet AUR se met à jour avec ton assistant AUR.
 - Logo maison (`assets/logo/dionysos.svg`) : grappe de raisin en verre ; icônes générées par
   `scripts/gen-icons.sh` (appli, fenêtre, barre système, pastille « non lu »).
 
